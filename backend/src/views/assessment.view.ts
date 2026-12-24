@@ -1,12 +1,18 @@
 import type { AssessmentItem, AssessmentResult, AssessmentSession } from '../models';
 import { BLUEPRINT } from '../services/assessment-engine';
+import { listeningAudioUrl } from '../services/audio.service';
 import type { NextItem } from '../services/assessment.service';
 import { clamp, levelLabel, MODE_OFFSET, MODES } from '../utils/levels';
 
 /** What the learner sees of an item: never the answer key. */
-export const itemView = (i: AssessmentItem) => ({ id: i.id, ...i.content });
+/** A question as the app sees it. Listening items carry their recorded clip when there is one. */
+export const itemView = (i: AssessmentItem) => {
+  const audioUrl = i.section === 'listening' ? listeningAudioUrl(i.code) : undefined;
+  return { id: i.id, ...i.content, ...(audioUrl ? { audioUrl } : {}) };
+};
 
-export const nextItemView = (n: NextItem) => ('done' in n ? n : { section: n.section, index: n.index, total: n.total, item: itemView(n.item) });
+export const nextItemView = (n: NextItem) =>
+  'done' in n ? n : { section: n.section, index: n.index, total: n.total, item: itemView(n.item) };
 
 export const sessionView = (s: AssessmentSession) => ({
   id: s.id,

@@ -239,7 +239,7 @@ class _MilestoneCard extends StatelessWidget {
           const SizedBox(height: 8),
           AppProgressBar(
             value: percent / 100,
-            color: done ? AppColors.green : AppColors.violet,
+            color: done ? AppColors.green : AppColors.primary,
             track: AppColors.divider,
             height: 8,
             label: title,

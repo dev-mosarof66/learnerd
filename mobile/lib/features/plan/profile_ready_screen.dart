@@ -112,7 +112,7 @@ class _LevelCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(o.levelShort, style: AppText.display.copyWith(fontSize: 40, height: 1.05, color: AppColors.violet)),
+                Text(o.levelShort, style: AppText.display.copyWith(fontSize: 40, height: 1.05, color: AppColors.primaryInk)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Padding(
@@ -169,7 +169,7 @@ class _SkillBar extends StatelessWidget {
           const SizedBox(height: 6),
           Container(
             height: 8,
-            decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFEEEAFB)), borderRadius: BorderRadius.circular(4)),
+            decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFE3EEEF)), borderRadius: BorderRadius.circular(4)),
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: (pct ?? 0) / 100,
@@ -203,7 +203,7 @@ class _Row extends StatelessWidget {
       decoration: first
           ? null
           : BoxDecoration(
-              border: Border(top: BorderSide(color: AppColors.soft(const Color(0xFFF1EEF9)), width: 2)),
+              border: Border(top: BorderSide(color: AppColors.soft(const Color(0xFFE8F0F1)), width: 2)),
             ),
       child: Row(
         children: [

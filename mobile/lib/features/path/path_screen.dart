@@ -42,7 +42,7 @@ class PathScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 1),
                       child: Text(
                         '${DemoWeek.today} / ${DemoWeek.days.length} days',
-                        style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+                        style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                       ),
                     ),
                   ],
@@ -99,16 +99,16 @@ class PathScreen extends ConsumerWidget {
                     Center(
                       child: TextButton(
                         onPressed: () => context.push(Routes.weeklyReview),
-                        style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: AppColors.violet),
+                        style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: AppColors.primaryInk),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               'SEE WEEK ${learner.week - 1} REVIEW',
-                              style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet, letterSpacing: 0.3),
+                              style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk, letterSpacing: 0.3),
                             ),
                             const SizedBox(width: 4),
-                            AppIcon(AppIconPaths.chev, size: 16, color: AppColors.violet, strokeWidth: 2.8),
+                            AppIcon(AppIconPaths.chev, size: 16, color: AppColors.primaryInk, strokeWidth: 2.8),
                           ],
                         ),
                       ),
@@ -200,7 +200,7 @@ class _TodayCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.violet, width: 2),
+        border: Border.all(color: AppColors.primaryEdge, width: 2),
         boxShadow: [BoxShadow(color: AppColors.tint300, offset: const Offset(0, 4))],
       ),
       child: Column(
@@ -217,13 +217,13 @@ class _TodayCard extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.violet,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                     boxShadow: [BoxShadow(color: AppColors.tint200, spreadRadius: 4)],
                   ),
                   child: Text(
                     '${lesson.day}',
-                    style: AppText.body.copyWith(fontSize: 16, height: 1, fontWeight: FontWeight.w900, color: Colors.white),
+                    style: AppText.body.copyWith(fontSize: 16, height: 1, fontWeight: FontWeight.w900, color: AppColors.onBrand),
                   ),
                 ),
                 const SizedBox(width: 12),

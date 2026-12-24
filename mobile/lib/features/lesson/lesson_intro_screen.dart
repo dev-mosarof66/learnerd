@@ -135,11 +135,11 @@ class _PhraseCard extends StatelessWidget {
                     height: 52,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.violet,
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(16),
-                      boxShadow: [BoxShadow(color: AppColors.violetEdge, offset: const Offset(0, 4))],
+                      boxShadow: [BoxShadow(color: AppColors.primaryEdge, offset: const Offset(0, 4))],
                     ),
-                    child: const AppIcon(AppIconPaths.speaker, size: 26, color: Colors.white, strokeWidth: 2.3),
+                    child: const AppIcon(AppIconPaths.speaker, size: 26, color: AppColors.onBrand, strokeWidth: 2.3),
                   ),
                 ),
               ),
@@ -162,7 +162,7 @@ class _PhraseCard extends StatelessWidget {
                     child: SizedBox(
                       width: 44,
                       height: 44,
-                      child: Center(child: AppIcon(AppIconPaths.turtle, size: 22, color: AppColors.violet, strokeWidth: 2.2)),
+                      child: Center(child: AppIcon(AppIconPaths.turtle, size: 22, color: AppColors.primaryInk, strokeWidth: 2.2)),
                     ),
                   ),
                 ),
@@ -183,10 +183,10 @@ class _PhraseCard extends StatelessWidget {
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFFAF8FF)), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFF7FCFC)), borderRadius: BorderRadius.circular(14)),
                   child: Row(
                     children: [
-                      AppIcon(AppIconPaths.translate, size: 20, color: AppColors.violet, strokeWidth: 2.2),
+                      AppIcon(AppIconPaths.translate, size: 20, color: AppColors.primaryInk, strokeWidth: 2.2),
                       const SizedBox(width: 10),
                       Expanded(
                         child: AnimatedSwitcher(

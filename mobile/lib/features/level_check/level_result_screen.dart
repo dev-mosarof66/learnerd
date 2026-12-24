@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_client.dart';
 import '../../core/services/speech.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/session.dart';
@@ -65,13 +67,47 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
       if (mounted) ref.read(onboardingProvider.notifier).setLevelScore(_score);
     });
     if (!_revealed) {
+      // Fetched during the drumroll so Sora can greet the learner by name.
+      _greeting = _fetchGreeting();
       _later(300, () => _talk('Drumroll, please!'));
       _later(2600, () {
         LevelCheckFx.revealed = true;
         setState(() => _revealed = true);
-        _talk(_announcement());
+        _announce();
       });
     }
+  }
+
+  Future<Uint8List?>? _greeting;
+
+  Future<Uint8List?> _fetchGreeting() async {
+    final name = ref.read(onboardingProvider).name.trim();
+    if (name.isEmpty || !ref.read(appPrefsProvider).sound) return null;
+    return ref.read(apiClientProvider).postForBytes('/sora/greeting', body: {'name': name});
+  }
+
+  /// "You're B1, Intermediate!" (recorded), then "Great work, Rafi!" (made on the server for the name).
+  void _announce() {
+    final o = ref.read(onboardingProvider);
+    final label = _label(o.mode ?? LearningMode.professional);
+    if (label.startsWith('Band')) {
+      _talk(_announcement());
+      return;
+    }
+    final level = _talk("You're $label, ${_levelNames[label]}!");
+    if (level == Duration.zero) return;
+    _later(level.inMilliseconds + 150, () async {
+      final bytes = await _greeting;
+      if (!mounted) return;
+      final length = bytes == null ? null : await _speech.playBytes(bytes);
+      if (!mounted) return;
+      if (length == null || length == Duration.zero) {
+        _talk(o.name.isEmpty ? 'Great work!' : 'Great work, ${o.name}!');
+        return;
+      }
+      setState(() => _talking = true);
+      _later(length.inMilliseconds, () => setState(() => _talking = false));
+    });
   }
 
   void _later(int ms, VoidCallback f) => _timers.add(
@@ -80,11 +116,13 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
     }),
   );
 
-  void _talk(String line) {
+  /// Sora says [line]; returns how long the talking lasts (zero with sound off).
+  Duration _talk(String line) {
     final d = soraSay(ref, _speech, line);
-    if (d == Duration.zero) return;
+    if (d == Duration.zero) return d;
     setState(() => _talking = true);
     _later(d.inMilliseconds, () => setState(() => _talking = false));
+    return d;
   }
 
   /// "You're B1, Intermediate! Great work, Rafi."
@@ -222,7 +260,7 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
                                   crossAxisAlignment: WrapCrossAlignment.end,
                                   spacing: 10,
                                   children: [
-                                    Text(big, style: AppText.display.copyWith(fontSize: 48, height: 1.1, color: AppColors.violet)),
+                                    Text(big, style: AppText.display.copyWith(fontSize: 48, height: 1.1, color: AppColors.primaryInk)),
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: 6),
                                       child: Text(levelName, style: AppText.h2.copyWith(fontSize: 20)),
@@ -262,7 +300,7 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
                       Padding(
                         padding: const EdgeInsets.only(left: 4),
                         child: Text(
-                          'YOUR LEVEL IN THE OTHER MODES',
+                          'ESTIMATED LEVEL IN UPCOMING MODES',
                           style: AppText.eyebrow.copyWith(letterSpacing: 1, color: AppColors.muted),
                         ),
                       ),
@@ -332,7 +370,7 @@ class _GradientBar extends StatelessWidget {
     value: '${(value * 100).round()}%',
     child: Container(
       height: height,
-      decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFEEEAFB)), borderRadius: BorderRadius.circular(height / 2)),
+      decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFE3EEEF)), borderRadius: BorderRadius.circular(height / 2)),
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(
         widthFactor: value.clamp(0.0, 1.0),
@@ -340,7 +378,7 @@ class _GradientBar extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(height / 2),
             color: color,
-            gradient: color == null ? LinearGradient(colors: [const Color(0xFF8466FF), AppColors.violet]) : null,
+            gradient: color == null ? LinearGradient(colors: [AppColors.primaryLight, AppColors.primaryDeep]) : null,
           ),
         ),
       ),
@@ -407,7 +445,7 @@ class _ConfettiState extends State<_Confetti> with SingleTickerProviderStateMixi
   // (x, y) in the design's 390-wide board relative to the hero area, size, radius-ish shape, colour, rotation.
   static List<(double, double, double, double, Color, double)> get _bits => [
     (70.0, 40.0, 8.0, 16.0, const Color(0xFFFFC23D), 20.0),
-    (100.0, 120.0, 10.0, 10.0, AppColors.violet, 0.0),
+    (100.0, 120.0, 10.0, 10.0, AppColors.primary, 0.0),
     (300.0, 30.0, 8.0, 16.0, const Color(0xFFE8590C), -30.0),
     (290.0, 125.0, 9.0, 9.0, const Color(0xFF2BB39E), 0.0),
     (56.0, 168.0, 7.0, 7.0, const Color(0xFFD6336C), 0.0),
@@ -516,10 +554,10 @@ class _ExplorerBadge extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(color: AppColors.violet, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)),
             child: Text(
               '+50 XP',
-              style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: Colors.white),
+              style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.onBrand),
             ),
           ),
         ],
@@ -572,7 +610,7 @@ class _DrumrollState extends State<_Drumroll> with SingleTickerProviderStateMixi
                       width: 12,
                       height: 12,
                       margin: const EdgeInsets.symmetric(horizontal: 5),
-                      decoration: BoxDecoration(color: AppColors.violet, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                     ),
                   ),
               ],

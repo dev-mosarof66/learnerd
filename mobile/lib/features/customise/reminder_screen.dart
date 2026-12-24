@@ -20,7 +20,7 @@ class _Slot {
 List<_Slot> get _slots => [
   const _Slot('Morning', TimeOfDay(hour: 7, minute: 30), Color(0xFFE0A01F), AppIconPaths.sunrise),
   const _Slot('Lunch break', TimeOfDay(hour: 12, minute: 30), Color(0xFFE8590C), AppIconPaths.clock),
-  _Slot('Evening', const TimeOfDay(hour: 20, minute: 0), AppColors.violet, AppIconPaths.moon),
+  _Slot('Evening', const TimeOfDay(hour: 20, minute: 0), AppColors.primaryInk, AppIconPaths.moon),
   const _Slot('Before bed', TimeOfDay(hour: 22, minute: 0), Color(0xFF2563EB), AppIconPaths.bed),
 ];
 
@@ -112,17 +112,17 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                 style: TextButton.styleFrom(
                   minimumSize: const Size(44, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  foregroundColor: AppColors.violet,
+                  foregroundColor: AppColors.primaryInk,
                   backgroundColor: _isCustom ? selectedTileBg : null,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: _isCustom ? BorderSide(color: AppColors.violet, width: 2) : BorderSide.none,
+                    side: _isCustom ? BorderSide(color: AppColors.primaryEdge, width: 2) : BorderSide.none,
                   ),
                 ),
-                icon: AppIcon(AppIconPaths.clock, size: 18, color: AppColors.violet),
+                icon: AppIcon(AppIconPaths.clock, size: 18, color: AppColors.primaryInk),
                 label: Text(
                   _isCustom ? formatTime(_time) : 'Other time',
-                  style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+                  style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                 ),
               ),
             ),
@@ -154,7 +154,7 @@ class _NotificationPreview extends StatelessWidget {
           color: AppColors.surface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.border, width: 2),
-          boxShadow: const [BoxShadow(color: Color(0x1F4F35C2), offset: Offset(0, 10), blurRadius: 24)],
+          boxShadow: const [BoxShadow(color: Color(0x1F00A897), offset: Offset(0, 10), blurRadius: 24)],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

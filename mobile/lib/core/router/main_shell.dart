@@ -63,7 +63,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.violet : AppColors.subtle;
+    final color = selected ? AppColors.primaryInk : AppColors.subtle;
     return Semantics(
       button: true,
       selected: selected,

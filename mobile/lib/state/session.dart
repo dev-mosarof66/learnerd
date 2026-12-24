@@ -9,7 +9,7 @@ import '../core/theme/app_colors.dart';
 class OnboardingData {
   const OnboardingData({
     this.name = '',
-    this.mode,
+    this.mode = LearningMode.launch,
     this.levelScore,
     this.interests = const {},
     this.daysPerWeek = 5,

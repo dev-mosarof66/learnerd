@@ -113,7 +113,7 @@ class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with Ti
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   gradient: RadialGradient(
-                                    colors: [AppColors.soft(const Color(0xFFE9E2FF)), const Color(0x00E9E2FF)],
+                                    colors: [AppColors.soft(const Color(0xFFD4F8F3)), const Color(0x00D4F8F3)],
                                     stops: const [0, 0.7],
                                   ),
                                 ),
@@ -145,7 +145,7 @@ class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with Ti
                           child: Text(
                             status,
                             textAlign: TextAlign.center,
-                            style: AppText.small.copyWith(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.violet),
+                            style: AppText.small.copyWith(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primaryInk),
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -211,7 +211,7 @@ class _Step extends StatelessWidget {
                       ),
                     ),
                   )
-                : CircularProgressIndicator(strokeWidth: 3, color: AppColors.violet, backgroundColor: AppColors.tint200),
+                : CircularProgressIndicator(strokeWidth: 3, color: AppColors.primary, backgroundColor: AppColors.tint200),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -234,7 +234,7 @@ class _DashedRing extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFCFC3FF)
+      ..color = const Color(0xFF9FEDE4)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.butt;

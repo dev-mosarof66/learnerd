@@ -35,7 +35,7 @@ const plusPlans = [
 const _perks = [
   (AppIconPaths.mic, Color(0xFFE8590C), 'Speaking feedback on every answer'),
   (AppIconPaths.edit, Color(0xFF0F8C7E), 'Your writing reviewed in detail'),
-  (AppIconPaths.adapt, Color(0xFF6C47FF), 'A plan that adapts every week'),
+  (AppIconPaths.adapt, Color(0xFF00BFAE), 'A plan that adapts every week'),
   (AppIconPaths.target, Color(0xFFD6336C), 'Full mock tests and band estimates'),
 ];
 
@@ -140,7 +140,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const TextSpan(text: 'Learn faster with\n'),
                   TextSpan(
                     text: 'LearNerd Plus',
-                    style: TextStyle(color: AppColors.violet),
+                    style: TextStyle(color: AppColors.primaryInk),
                   ),
                 ],
               ),
@@ -203,7 +203,7 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bd = selected ? AppColors.violet : AppColors.border;
+    final bd = selected ? AppColors.primaryEdge : AppColors.border;
     final price = plan.price == null ? 'Price to be set' : '${plan.price} / ${plan.period}';
     return Semantics(
       inMutuallyExclusiveGroup: true,
@@ -222,7 +222,7 @@ class _PlanCard extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 4),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: selected ? AppColors.soft(const Color(0xFFF4F1FF)) : AppColors.surface,
+                color: selected ? AppColors.tint50 : AppColors.surface,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: bd, width: selected ? 2.5 : 2),
                 boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
@@ -235,7 +235,7 @@ class _PlanCard extends StatelessWidget {
                     height: 24,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: selected ? AppColors.violet : AppColors.tint300, width: selected ? 7 : 2.5),
+                      border: Border.all(color: selected ? AppColors.primaryEdge : AppColors.tint300, width: selected ? 7 : 2.5),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -248,7 +248,7 @@ class _PlanCard extends StatelessWidget {
                       style: AppText.body.copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
-                        color: plan.price == null ? AppColors.faint : (selected ? AppColors.violet : AppColors.ink),
+                        color: plan.price == null ? AppColors.faint : (selected ? AppColors.primaryInk : AppColors.ink),
                       ),
                     ),
                   ),
@@ -261,10 +261,10 @@ class _PlanCard extends StatelessWidget {
                 right: 16,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                  decoration: BoxDecoration(color: AppColors.violet, borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(8)),
                   child: Text(
                     plan.badge!.toUpperCase(),
-                    style: AppText.eyebrow.copyWith(fontSize: 11, letterSpacing: 1, color: Colors.white),
+                    style: AppText.eyebrow.copyWith(fontSize: 11, letterSpacing: 1, color: AppColors.onBrand),
                   ),
                 ),
               ),

@@ -86,7 +86,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             daysText,
-            style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: n == 0 ? AppColors.red : AppColors.violet),
+            style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: n == 0 ? AppColors.red : AppColors.primaryInk),
           ),
         ),
         const SizedBox(height: 26),

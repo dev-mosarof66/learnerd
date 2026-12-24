@@ -40,7 +40,7 @@ class _LearningModeScreenState extends ConsumerState<LearningModeScreen> {
   late int _goal = ref.read(onboardingProvider).minutesPerDay;
   int _pace = 1;
 
-  String _levelFor(Learner l, LearningMode m) => m == l.activeMode ? l.level : _demoModeLevels[m]!;
+  String _levelFor(Learner l, LearningMode m) => !m.available ? 'Upcoming' : (m == l.activeMode ? l.level : _demoModeLevels[m]!);
 
   void _save() {
     final learner = ref.read(learnerProvider);
@@ -78,7 +78,7 @@ class _LearningModeScreenState extends ConsumerState<LearningModeScreen> {
                     Semantics(header: true, child: Text('Learning mode', style: AppText.h1)),
                     const SizedBox(height: 6),
                     Text(
-                      'One mode at a time. Each mode keeps its own level and path, so you can switch back without losing progress.',
+                      'Professional English is open now. Everyday, Academic and IELTS are on the way, each with its own level and path.',
                       style: AppText.small.copyWith(height: 1.45),
                     ),
                     const _Label('MODE'),
@@ -196,9 +196,9 @@ class _ModeGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const modes = LearningMode.values;
+    final modes = LearningMode.ordered;
     Widget tile(LearningMode m) =>
-        _ModeTile(mode: m, selected: m == selected, active: m == active, level: levelFor(m), onTap: () => onPick(m));
+        _ModeTile(mode: m, selected: m == selected, active: m == active, level: levelFor(m), onTap: m.available ? () => onPick(m) : null);
     return Column(
       children: [
         for (var r = 0; r < modes.length; r += 2) ...[
@@ -226,49 +226,62 @@ class _ModeTile extends StatelessWidget {
   final bool selected;
   final bool active;
   final String level;
-  final VoidCallback onTap;
+
+  /// Null for an upcoming mode, which can't be picked yet.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bd = selected ? AppColors.violet : AppColors.border;
+    final upcoming = onTap == null;
+    final bd = selected ? AppColors.primaryEdge : AppColors.border;
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
-      button: true,
-      label: '${mode.title}, ${mode.blurb}. Level: $level${active ? '. Active mode' : ''}',
+      button: !upcoming,
+      enabled: !upcoming,
+      label: upcoming
+          ? '${mode.title}, ${mode.blurb}. Upcoming'
+          : '${mode.title}, ${mode.blurb}. Level: $level${active ? '. Active mode' : ''}',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.tint50 : AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: bd, width: 2),
-              boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    IconBadge(modeIcons[mode]!, color: Colors.white, background: mode.color, size: 38, iconSize: 21),
-                    const Spacer(),
-                    if (active) TagChip('Active', color: AppColors.greenDark, background: AppColors.greenBg),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(mode.short, style: AppText.body.copyWith(fontWeight: FontWeight.w900)),
-                Text(
-                  level,
-                  style: AppText.small.copyWith(fontSize: 13, fontWeight: FontWeight.w800, color: mode.color),
-                ),
-              ],
+        child: Opacity(
+          opacity: upcoming ? 0.55 : 1,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.tint50 : AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: bd, width: 2),
+                boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      IconBadge(modeIcons[mode]!, color: Colors.white, background: mode.color, size: 38, iconSize: 21),
+                      const Spacer(),
+                      if (active) TagChip('Active', color: AppColors.greenDark, background: AppColors.greenBg),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(mode.short, style: AppText.body.copyWith(fontWeight: FontWeight.w900)),
+                  Text(
+                    level,
+                    style: AppText.small.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: upcoming ? AppColors.muted : mode.color,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

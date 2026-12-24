@@ -10,7 +10,7 @@ final _people = [
   ('Ayesha R.', 1105, const Color(0xFFD6336C)),
   ('Sabin T.', 980, const Color(0xFF0F8C7E)),
   ('Nusrat J.', 910, const Color(0xFFE8590C)),
-  ('You', 860, AppColors.violet),
+  ('You', 860, AppColors.primaryShade),
   ('Pema L.', 790, AppColors.amberText),
   ('Arjun M.', 720, const Color(0xFF2563EB)),
   ('Farhan H.', 655, const Color(0xFF0F8C7E)),

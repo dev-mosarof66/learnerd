@@ -97,7 +97,7 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: () => Navigator.of(c).pop(false),
             child: Text(
               'Cancel',
-              style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+              style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
             ),
           ),
           TextButton(
@@ -206,7 +206,7 @@ class _ThemeOption extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: selected ? AppColors.violet : AppColors.muted),
+            style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: selected ? AppColors.primaryInk : AppColors.muted),
           ),
         ),
       ),

@@ -9,7 +9,7 @@ const weekMinutes = [('Mon', 12), ('Tue', 15), ('Wed', 9), ('Thu', 18), ('Fri', 
 
 /// (skill, percent, colour)
 final skillScores = [
-  ('Grammar', 85, AppColors.violet),
+  ('Grammar', 85, AppColors.primary),
   ('Vocabulary', 78, const Color(0xFF2563EB)),
   ('Listening', 72, const Color(0xFF0F8C7E)),
   ('Speaking', 64, const Color(0xFFE8590C)),
@@ -33,7 +33,7 @@ class AchievementBadge {
 final badges = [
   AchievementBadge('7-day streak', AppIconPaths.flame, AppColors.flame, AppColors.soft(const Color(0xFFFFE2A8))),
   AchievementBadge('Perfect lesson', AppIconPaths.star, const Color(0xFF0F8C7E), AppColors.soft(const Color(0xFFBDEBDD))),
-  AchievementBadge('Word collector', AppIconPaths.book, AppColors.violet, AppColors.tint300),
+  AchievementBadge('Word collector', AppIconPaths.book, AppColors.primaryInk, AppColors.tint300),
   AchievementBadge(
     'Small-talk pro',
     AppIconPaths.chat,

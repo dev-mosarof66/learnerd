@@ -45,7 +45,7 @@ class LevelCheckIntroScreen extends ConsumerWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(child: _Part(_grammarIcon, AppColors.violet, AppColors.tint50, 'Grammar', '8 questions')),
+                            Expanded(child: _Part(_grammarIcon, AppColors.primaryInk, AppColors.tint50, 'Grammar', '8 questions')),
                             const SizedBox(width: 10),
                             Expanded(
                               child: _Part(

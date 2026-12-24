@@ -56,7 +56,7 @@ class _WritingCheckScreenState extends ConsumerState<WritingCheckScreen> {
     final countStyle = AppText.small.copyWith(fontWeight: FontWeight.w800);
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(18),
-      borderSide: BorderSide(color: AppColors.violet, width: 2),
+      borderSide: BorderSide(color: AppColors.primaryEdge, width: 2),
     );
 
     return LevelCheckFrame(

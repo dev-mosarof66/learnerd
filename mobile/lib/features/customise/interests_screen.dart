@@ -131,7 +131,7 @@ class _InterestTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, color) = look;
     final ink = AppColors.readable(color);
-    final bd = selected ? AppColors.violet : AppColors.border;
+    final bd = selected ? AppColors.primaryEdge : AppColors.border;
     return Semantics(
       button: true,
       checked: selected,
@@ -145,7 +145,7 @@ class _InterestTile extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 4),
           padding: const EdgeInsets.fromLTRB(6, 14, 6, 10),
           decoration: BoxDecoration(
-            color: selected ? AppColors.soft(const Color(0xFFF4F1FF)) : AppColors.surface,
+            color: selected ? AppColors.tint50 : AppColors.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: bd, width: 2),
             boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
@@ -176,7 +176,7 @@ class _InterestTile extends StatelessWidget {
                       fontSize: 13.5,
                       height: 1.2,
                       fontWeight: FontWeight.w900,
-                      color: selected ? AppColors.violetEdge : AppColors.ink,
+                      color: selected ? AppColors.primaryEdge : AppColors.ink,
                     ),
                   ),
                 ],
@@ -192,8 +192,8 @@ class _InterestTile extends StatelessWidget {
                     width: 22,
                     height: 22,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: AppColors.violet, shape: BoxShape.circle),
-                    child: const AppIcon(AppIconPaths.check, size: 13, color: Colors.white, strokeWidth: 3.4),
+                    decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                    child: const AppIcon(AppIconPaths.check, size: 13, color: AppColors.onBrand, strokeWidth: 3.4),
                   ),
                 ),
               ),

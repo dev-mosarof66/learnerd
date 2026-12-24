@@ -28,8 +28,14 @@ abstract final class AppText {
       TextStyle(fontFamily: family, fontSize: 14, height: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted);
 
   /// Uppercase eyebrow labels (12 to 13).
-  static TextStyle get eyebrow =>
-      TextStyle(fontFamily: family, fontSize: 12, height: 1.3, fontWeight: FontWeight.w900, letterSpacing: 0.8, color: AppColors.violet);
+  static TextStyle get eyebrow => TextStyle(
+    fontFamily: family,
+    fontSize: 12,
+    height: 1.3,
+    fontWeight: FontWeight.w900,
+    letterSpacing: 0.8,
+    color: AppColors.primaryInk,
+  );
 
   /// Button labels (16, uppercase in the design).
   static const button = TextStyle(fontFamily: family, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 0.6);
@@ -46,10 +52,10 @@ abstract final class AppSpace {
 
 ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.violet,
+    seedColor: AppColors.primary,
     brightness: AppColors.dark ? Brightness.dark : Brightness.light,
-    primary: AppColors.violet,
-    onPrimary: Colors.white,
+    primary: AppColors.primary,
+    onPrimary: AppColors.onBrand,
     secondary: AppColors.yellow,
     onSecondary: AppColors.ink,
     surface: AppColors.surface,
@@ -72,7 +78,7 @@ ThemeData buildAppTheme() {
       bodyMedium: AppText.small,
       labelSmall: AppText.eyebrow,
     ),
-    textSelectionTheme: TextSelectionThemeData(cursorColor: AppColors.violet, selectionHandleColor: AppColors.violet),
+    textSelectionTheme: TextSelectionThemeData(cursorColor: AppColors.primaryInk, selectionHandleColor: AppColors.primaryInk),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surface,
@@ -84,7 +90,7 @@ ThemeData buildAppTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: AppColors.violet, width: 2),
+        borderSide: BorderSide(color: AppColors.primaryEdge, width: 2),
       ),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
     ),

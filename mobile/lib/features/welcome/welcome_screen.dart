@@ -99,9 +99,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             style: TextButton.styleFrom(
                               minimumSize: const Size(44, 44),
                               padding: const EdgeInsets.symmetric(horizontal: 6),
-                              foregroundColor: AppColors.violet,
+                              foregroundColor: AppColors.primaryInk,
                             ),
-                            child: Text('SKIP', style: AppText.button.copyWith(fontSize: 15, letterSpacing: 0.5, color: AppColors.violet)),
+                            child: Text(
+                              'SKIP',
+                              style: AppText.button.copyWith(fontSize: 15, letterSpacing: 0.5, color: AppColors.primaryInk),
+                            ),
                           ),
                         ],
                       ),
@@ -156,7 +159,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                       width: i == _page ? 24 : 10,
                                       height: 10,
                                       decoration: BoxDecoration(
-                                        color: i == _page ? AppColors.violet : AppColors.soft(const Color(0xFFD6CCFA)),
+                                        color: i == _page ? AppColors.primary : AppColors.tint300,
                                         borderRadius: BorderRadius.circular(5),
                                       ),
                                     ),
@@ -277,11 +280,11 @@ class _NightColors extends ColorMapper {
       return hsl.lightness < 0.45 && id != 'on-yellow' ? hsl.withLightness(0.88).toColor() : color;
     }
     final pale = hsl.lightness > 0.84;
-    final cool = hsl.saturation < 0.2 || (hsl.hue >= 225 && hsl.hue <= 300);
+    final cool = hsl.saturation < 0.2 || (hsl.hue >= 160 && hsl.hue <= 300);
     if (!pale || !cool) return color;
     // The wall's top colour is the light page background, which is why the
     // scene blends in seamlessly; it becomes the dark page background here.
-    if (color.toARGB32() == 0xFFF6F3FF) return AppColors.background;
+    if (color.toARGB32() == 0xFFF3F8F8) return AppColors.background;
     if (hsl.lightness >= 0.99) return const HSLColor.fromAHSL(1, 250, 0.3, 0.25).toColor().withValues(alpha: color.a);
     // Other pale tones keep their distance from the background, in its hue.
     final bg = HSLColor.fromColor(AppColors.background);

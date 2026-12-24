@@ -65,7 +65,7 @@ class AppCard extends StatelessWidget {
 /// Rounded progress bar.
 class AppProgressBar extends StatelessWidget {
   AppProgressBar({super.key, required this.value, Color? color, Color? track, this.height = 10, this.label = 'Progress'})
-    : color = color ?? AppColors.violet,
+    : color = color ?? AppColors.primary,
       track = track ?? AppColors.tint200;
 
   /// 0..1
@@ -126,7 +126,7 @@ class SegmentedProgress extends StatelessWidget {
             child: Container(
               height: 10,
               decoration: BoxDecoration(
-                color: i < current ? AppColors.violet : (i == current ? AppColors.yellow : AppColors.tint200),
+                color: i < current ? AppColors.primary : (i == current ? AppColors.yellow : AppColors.tint200),
                 borderRadius: BorderRadius.circular(5),
               ),
             ),
@@ -178,7 +178,7 @@ class TopBar extends StatelessWidget {
                 icon: AppIcon(
                   close ? AppIconPaths.close : AppIconPaths.back,
                   size: close ? 22 : 24,
-                  color: close ? AppColors.muted : AppColors.violet,
+                  color: close ? AppColors.muted : AppColors.primaryInk,
                   strokeWidth: 2.8,
                 ),
               ),
@@ -222,18 +222,18 @@ class SetupSteps extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: done ? AppColors.violet : (now ? AppColors.violet : AppColors.tint100),
+          color: done ? AppColors.primary : (now ? AppColors.primary : AppColors.tint100),
           border: now ? Border.all(color: AppColors.tint300, width: 3, strokeAlign: BorderSide.strokeAlignOutside) : null,
         ),
         child: done
-            ? const AppIcon(AppIconPaths.check, size: 14, color: Colors.white, strokeWidth: 3.4)
+            ? const AppIcon(AppIconPaths.check, size: 14, color: AppColors.onBrand, strokeWidth: 3.4)
             : Text(
                 '$i',
                 style: AppText.small.copyWith(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                   height: 1,
-                  color: now ? Colors.white : AppColors.subtle,
+                  color: now ? AppColors.onBrand : AppColors.subtle,
                 ),
               ),
       );
@@ -255,7 +255,7 @@ class SetupSteps extends StatelessWidget {
                     height: 3,
                     margin: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
-                      color: i <= current ? AppColors.violet : AppColors.tint200,
+                      color: i <= current ? AppColors.primary : AppColors.tint200,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -272,7 +272,7 @@ class SetupSteps extends StatelessWidget {
                     fontSize: 11,
                     height: 1.1,
                     fontWeight: FontWeight.w900,
-                    color: i <= current ? AppColors.violet : AppColors.subtle,
+                    color: i <= current ? AppColors.primaryInk : AppColors.subtle,
                   ),
                 ),
               ],
@@ -316,7 +316,7 @@ class ScreenTitle extends StatelessWidget {
                 if (line2 != null)
                   TextSpan(
                     text: '\n$line2',
-                    style: TextStyle(color: AppColors.violet),
+                    style: TextStyle(color: AppColors.primaryInk),
                   ),
               ],
             ),
@@ -393,7 +393,10 @@ class SegmentedTabs extends StatelessWidget {
                     ),
                     child: Text(
                       labels[i],
-                      style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: i == selected ? AppColors.violet : AppColors.muted),
+                      style: AppText.small.copyWith(
+                        fontWeight: FontWeight.w900,
+                        color: i == selected ? AppColors.primaryInk : AppColors.muted,
+                      ),
                     ),
                   ),
                 ),
@@ -425,7 +428,7 @@ class SectionHeader extends StatelessWidget {
           onPressed: onLink,
           style: TextButton.styleFrom(
             minimumSize: const Size(44, 44),
-            foregroundColor: AppColors.violet,
+            foregroundColor: AppColors.primaryInk,
             padding: const EdgeInsets.symmetric(horizontal: 4),
           ),
           child: Row(
@@ -433,9 +436,9 @@ class SectionHeader extends StatelessWidget {
             children: [
               Text(
                 linkLabel!,
-                style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+                style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
               ),
-              AppIcon(AppIconPaths.chev, size: 16, color: AppColors.violet, strokeWidth: 2.8),
+              AppIcon(AppIconPaths.chev, size: 16, color: AppColors.primaryInk, strokeWidth: 2.8),
             ],
           ),
         ),
@@ -446,7 +449,7 @@ class SectionHeader extends StatelessWidget {
 /// A tinted square holding an icon (used in rows, tiles and cards).
 class IconBadge extends StatelessWidget {
   IconBadge(this.path, {super.key, Color? color, Color? background, this.size = 34, this.iconSize = 19, this.radius = 11})
-    : color = color ?? AppColors.violet,
+    : color = color ?? AppColors.primaryInk,
       background = background ?? AppColors.tint50;
 
   final String path;
@@ -477,7 +480,7 @@ class ListRow extends StatelessWidget {
     this.trailing,
     Color? iconColor,
     Color? iconBackground,
-  }) : iconColor = iconColor ?? AppColors.violet,
+  }) : iconColor = iconColor ?? AppColors.primaryInk,
        iconBackground = iconBackground ?? AppColors.tint50;
 
   final String icon;

@@ -112,7 +112,7 @@ enum PhraseUsage {
   Color get color => switch (this) {
     casual => AppColors.dark ? const Color(0xFFFF8A4C) : const Color(0xFFE8590C),
     work => AppColors.dark ? const Color(0xFF3CC4B2) : const Color(0xFF0F8C7E),
-    both => AppColors.violetLight,
+    both => AppColors.primaryLight,
   };
 
   Color get background => switch (this) {
@@ -465,8 +465,8 @@ final _tiles = [
     name: 'Vocabulary',
     sub: '420 words · meanings',
     icon: AppIconPaths.book,
-    color: const Color(0xFF6C4CF1),
-    tint: AppColors.soft(const Color(0xFFEDE8FF)),
+    color: const Color(0xFF00796D),
+    tint: AppColors.soft(const Color(0xFFDDFDF9)),
     target: ResourceTarget.vocabulary,
   ),
   ResourceTile(
@@ -524,8 +524,8 @@ final _tiles = [
     name: 'Emails & meetings',
     sub: '24 templates',
     icon: AppIconPaths.mail,
-    color: const Color(0xFF5B3CE0),
-    tint: AppColors.soft(const Color(0xFFEDE8FF)),
+    color: const Color(0xFF00796D),
+    tint: AppColors.soft(const Color(0xFFDDFDF9)),
     target: ResourceTarget.phrases,
   ),
 ];

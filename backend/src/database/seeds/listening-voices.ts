@@ -75,6 +75,21 @@ export const voiceSlots = {
 
 export type VoiceSlot = keyof typeof voiceSlots;
 
+/** Each slot's voice gender, so questions that say "she" or "he" about the speaker match the voice. */
+export const slotGender: Record<VoiceSlot, 'female' | 'male'> = {
+  V1: 'female',
+  V2: 'male',
+  V3: 'female',
+  V4: 'male',
+  V5: 'female',
+  V6: 'male',
+  V7: 'female',
+  V8: 'male',
+  V9: 'male',
+  V10: 'female',
+  V11: 'male',
+};
+
 export const clipVoices: Record<string, VoiceSlot> = {
   'ev-l-01': 'V7',
   'ev-l-02': 'V4',
@@ -105,7 +120,7 @@ export const clipVoices: Record<string, VoiceSlot> = {
   'ac-l-12': 'V1',
   'ac-l-13': 'V2',
   'ac-l-14': 'V10',
-  'ac-l-15': 'V11',
+  'ac-l-15': 'V5',
   'pr-l-01': 'V6',
   'pr-l-02': 'V7',
   'pr-l-03': 'V4',
@@ -115,7 +130,7 @@ export const clipVoices: Record<string, VoiceSlot> = {
   'pr-l-07': 'V3',
   'pr-l-08': 'V1',
   'pr-l-09': 'V11',
-  'pr-l-10': 'V4',
+  'pr-l-10': 'V7',
   'pr-l-11': 'V9',
   'pr-l-12': 'V10',
   'pr-l-13': 'V5',

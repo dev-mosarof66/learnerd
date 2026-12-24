@@ -12,7 +12,7 @@ const _reviewIcon = AppIconPaths.review;
 const _testIcon = AppIconPaths.cup;
 
 final _skillColors = (
-  tense: AppColors.violet,
+  tense: AppColors.primaryShade,
   speak: const Color(0xFFE8590C),
   listen: const Color(0xFF2563EB),
   review: AppColors.amberText,
@@ -93,7 +93,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                           const SizedBox(height: 10),
                           _Change(
                             'NEW',
-                            AppColors.violetEdge,
+                            AppColors.primaryEdge,
                             AppColors.tint50,
                             'Short speaking tasks every other day. Speaking rose to A2+.',
                           ),
@@ -167,13 +167,13 @@ class _StatsCard extends StatelessWidget {
         excludeSemantics: true,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(color: const Color(0xFF5A3BE0), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: const Color(0xFF134044), borderRadius: BorderRadius.circular(14)),
           child: Column(
             children: [
               Text(v, style: AppText.h1.copyWith(fontSize: 22, color: Colors.white)),
               Text(
                 l,
-                style: AppText.small.copyWith(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFFE3DCFF)),
+                style: AppText.small.copyWith(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.heroSoft),
               ),
             ],
           ),
@@ -181,9 +181,9 @@ class _StatsCard extends StatelessWidget {
       ),
     );
     return AppCard(
-      color: AppColors.violet,
-      borderColor: AppColors.violet,
-      edgeColor: AppColors.violetEdge,
+      color: AppColors.hero,
+      borderColor: AppColors.hero,
+      edgeColor: AppColors.heroDeep,
       padding: const EdgeInsets.all(10),
       child: Row(
         children: [
@@ -277,7 +277,7 @@ class ChoicePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bd = selected ? AppColors.violet : AppColors.border;
+    final bd = selected ? AppColors.primaryEdge : AppColors.border;
     return Semantics(
       button: true,
       selected: selected,
@@ -304,7 +304,7 @@ class ChoicePill extends StatelessWidget {
               child: Text(
                 label,
                 maxLines: 1,
-                style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: selected ? AppColors.violetEdge : AppColors.ink),
+                style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: selected ? AppColors.primaryEdge : AppColors.ink),
               ),
             ),
           ),

@@ -99,14 +99,14 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 minTileHeight: 52,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 24),
                 selected: ct == _country,
-                selectedColor: AppColors.violet,
+                selectedColor: AppColors.primaryInk,
                 title: Text(
                   ct.name,
-                  style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: ct == _country ? AppColors.violet : AppColors.ink),
+                  style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: ct == _country ? AppColors.primaryInk : AppColors.ink),
                 ),
                 trailing: Text(
                   ct.code,
-                  style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: ct == _country ? AppColors.violet : AppColors.muted),
+                  style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: ct == _country ? AppColors.primaryInk : AppColors.muted),
                 ),
                 onTap: () => Navigator.of(c).pop(ct),
               ),
@@ -167,7 +167,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: focused ? AppColors.violet : AppColors.border, width: 2),
+                  border: Border.all(color: focused ? AppColors.primaryEdge : AppColors.border, width: 2),
                   boxShadow: [BoxShadow(color: focused ? AppColors.tint300 : AppColors.border, offset: const Offset(0, 4))],
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16),

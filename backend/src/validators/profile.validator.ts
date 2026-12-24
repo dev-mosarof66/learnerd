@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { MODES } from '../utils/levels';
-import { hhmm, tag, timezone } from './common';
+import { availableMode, hhmm, tag, timezone } from './common';
 
 export const profilePatch = z
   .object({
@@ -24,6 +23,6 @@ export const preferencesPatch = z
   .partial()
   .strict();
 
-export const modeBody = z.object({ mode: z.enum(MODES) }).strict();
+export const modeBody = z.object({ mode: availableMode }).strict();
 
 export const notificationPrefsPatch = z.object({ remindersEnabled: z.boolean(), reminderTime: hhmm.nullable() }).partial().strict();

@@ -45,16 +45,16 @@ class _ChunkyButtonState extends State<ChunkyButton> {
     if (widget.onPressed == null) {
       return (
         bg: AppColors.locked,
-        edge: AppColors.dark ? const Color(0xFF1F1C38) : const Color(0xFFD9D6E4),
+        edge: AppColors.dark ? const Color(0xFF1A2E31) : const Color(0xFFD6E0E2),
         fg: AppColors.faint,
         border: null,
       );
     }
     return switch (widget.style) {
-      ChunkyStyle.primary => (bg: AppColors.violet, edge: AppColors.violetEdge, fg: Colors.white, border: null),
+      ChunkyStyle.primary => (bg: AppColors.primary, edge: AppColors.primaryEdge, fg: AppColors.onBrand, border: null),
       ChunkyStyle.yellow => (bg: AppColors.yellow, edge: AppColors.yellowEdge, fg: AppColors.ink, border: null),
-      ChunkyStyle.outline => (bg: AppColors.surface, edge: AppColors.border, fg: AppColors.violet, border: AppColors.border),
-      ChunkyStyle.white => (bg: AppColors.surface, edge: AppColors.tint300, fg: AppColors.violet, border: null),
+      ChunkyStyle.outline => (bg: AppColors.surface, edge: AppColors.border, fg: AppColors.primaryInk, border: AppColors.border),
+      ChunkyStyle.white => (bg: AppColors.surface, edge: AppColors.tint300, fg: AppColors.primaryInk, border: null),
       ChunkyStyle.danger => (
         bg: AppColors.surface,
         edge: AppColors.soft(const Color(0xFFF7C9CB)),
@@ -127,6 +127,6 @@ class ChunkyBackButton extends StatelessWidget {
     onPressed: onPressed,
     style: ChunkyStyle.outline,
     iconOnly: true,
-    icon: AppIcon(AppIconPaths.back, size: 24, color: AppColors.violet, strokeWidth: 2.8),
+    icon: AppIcon(AppIconPaths.back, size: 24, color: AppColors.primaryInk, strokeWidth: 2.8),
   );
 }

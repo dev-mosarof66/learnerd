@@ -41,16 +41,16 @@ class ProgressScreen extends ConsumerWidget {
             Center(
               child: TextButton(
                 onPressed: () => context.push(Routes.weeklyReview),
-                style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: AppColors.violet),
+                style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: AppColors.primaryInk),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'SEE WEEKLY REVIEW',
-                      style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+                      style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                     ),
                     const SizedBox(width: 4),
-                    AppIcon(AppIconPaths.chev, size: 16, color: AppColors.violet, strokeWidth: 2.8),
+                    AppIcon(AppIconPaths.chev, size: 16, color: AppColors.primaryInk, strokeWidth: 2.8),
                   ],
                 ),
               ),
@@ -181,14 +181,14 @@ class _Bar extends StatelessWidget {
       children: [
         Text(
           '$minutes',
-          style: small.copyWith(fontWeight: FontWeight.w900, color: today ? AppColors.violet : AppColors.muted),
+          style: small.copyWith(fontWeight: FontWeight.w900, color: today ? AppColors.primaryInk : AppColors.muted),
         ),
         const SizedBox(height: 6),
         Container(
           width: 24,
           height: height,
           decoration: BoxDecoration(
-            color: today ? AppColors.violet : AppColors.tint400,
+            color: today ? AppColors.primary : AppColors.tint400,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(4)),
           ),
         ),

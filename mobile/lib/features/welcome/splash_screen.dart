@@ -61,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: AppColors.violet,
+        backgroundColor: AppColors.hero,
         body: Semantics(
           button: true,
           label: 'LearNerd is loading. Continue to the welcome screens',
@@ -73,7 +73,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                 gradient: RadialGradient(
                   center: const Alignment(0, -0.16),
                   radius: 1.1,
-                  colors: [const Color(0xFF8466FF), AppColors.violet, AppColors.violetEdge],
+                  colors: const [Color(0xFF125457), AppColors.hero, AppColors.heroDeep],
                   stops: const [0, 0.45, 1],
                 ),
               ),
@@ -165,7 +165,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                   height: 1.4,
-                                  color: const Color(0xFFE4DCFF),
+                                  color: AppColors.heroSoft,
                                 ),
                               ),
                             ),

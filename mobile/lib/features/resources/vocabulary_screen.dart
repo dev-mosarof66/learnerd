@@ -110,8 +110,8 @@ class _FilterChip extends StatelessWidget {
     excludeSemantics: true,
     child: Center(
       child: Material(
-        color: selected ? AppColors.violet : AppColors.surface,
-        shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.violet : AppColors.border, width: 2)),
+        color: selected ? AppColors.primary : AppColors.surface,
+        shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.primaryEdge : AppColors.border, width: 2)),
         child: InkWell(
           onTap: onTap,
           customBorder: const StadiumBorder(),
@@ -121,7 +121,11 @@ class _FilterChip extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               label,
-              style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: selected ? Colors.white : AppColors.muted, height: 1.2),
+              style: AppText.small.copyWith(
+                fontWeight: FontWeight.w900,
+                color: selected ? AppColors.onBrand : AppColors.muted,
+                height: 1.2,
+              ),
             ),
           ),
         ),
@@ -198,7 +202,7 @@ class _WordCard extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      TagChip(word.partOfSpeech, color: AppColors.violet, background: AppColors.tint100),
+                      TagChip(word.partOfSpeech, color: AppColors.primaryInk, background: AppColors.tint100),
                       const SizedBox(width: 6),
                       TagChip(word.topic, color: const Color(0xFF0F8C7E), background: AppColors.soft(const Color(0xFFE3F5F2))),
                     ],

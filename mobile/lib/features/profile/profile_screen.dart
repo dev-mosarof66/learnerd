@@ -146,11 +146,11 @@ class _Avatar extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppColors.violetLight, AppColors.violetDeep],
+                colors: [AppColors.primaryLight, AppColors.primaryDeep],
               ),
-              boxShadow: [BoxShadow(color: AppColors.violetEdge, offset: const Offset(0, 4))],
+              boxShadow: [BoxShadow(color: AppColors.primaryEdge, offset: const Offset(0, 4))],
             ),
-            child: Text(initial, style: AppText.h1.copyWith(fontSize: 36, color: Colors.white)),
+            child: Text(initial, style: AppText.h1.copyWith(fontSize: 36, color: AppColors.onBrand)),
           ),
           Positioned(
             right: -6,

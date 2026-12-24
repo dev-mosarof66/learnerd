@@ -121,7 +121,7 @@ class ForecastScreen extends ConsumerWidget {
                   idle: idle,
                   level: level,
                   upWeek: upWeek,
-                  line: AppColors.violet,
+                  line: AppColors.primaryInk,
                   idleLine: AppColors.faint,
                   milestone: const Color(0xFF15804F),
                   grid: AppColors.border,

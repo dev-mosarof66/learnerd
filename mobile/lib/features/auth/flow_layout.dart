@@ -150,12 +150,12 @@ class FlowTextLink extends StatelessWidget {
         minimumSize: Size(expand ? double.infinity : 44, 44),
         padding: const EdgeInsets.symmetric(horizontal: 4),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        foregroundColor: AppColors.violet,
+        foregroundColor: AppColors.primaryInk,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Text(
         label.toUpperCase(),
-        style: AppText.button.copyWith(fontSize: fontSize, color: AppColors.violet, letterSpacing: 0.6),
+        style: AppText.button.copyWith(fontSize: fontSize, color: AppColors.primaryInk, letterSpacing: 0.6),
       ),
     ),
   );

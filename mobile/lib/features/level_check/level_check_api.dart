@@ -60,6 +60,9 @@ class CheckItem extends CheckStep {
   String get question => _s('question');
   String get script => _s('script');
 
+  /// Server path of the recorded clip (`/audio/listening/...`), or null to read [script] with device speech.
+  String? get audioUrl => content['audioUrl'] as String?;
+
   // Speaking.
   String get prompt => _s('prompt');
   int get maxSeconds => _i('maxSeconds', 45);

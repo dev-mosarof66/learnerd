@@ -11,35 +11,49 @@ abstract final class AppColors {
 
   static Color _pick(int light, int darkValue) => Color(dark ? darkValue : light);
 
-  // Brand (the same in both, a touch brighter in dark for contrast)
-  static Color get violet => _pick(0xFF6C4CF1, 0xFF7B5CFF);
-  static Color get violetEdge => _pick(0xFF4F35C2, 0xFF5238C9);
-  static Color get violetLight => _pick(0xFF7B5CFF, 0xFF9479FF);
-  static Color get violetDeep => _pick(0xFF5B3CE0, 0xFF6A4BEE);
+  // Brand: aqua #02FAE1. It is very light, so text and icons drawn on it
+  // use [onBrand] (dark), and text drawn in the brand colour on a surface
+  // uses [primaryInk].
+  static const primary = Color(0xFF02FAE1);
+  static Color get primaryEdge => _pick(0xFF00C2AE, 0xFF00A897);
+  static Color get primaryLight => _pick(0xFF6FFFF1, 0xFF6FFFF1);
+  static Color get primaryDeep => _pick(0xFF00E0C9, 0xFF00D4BF);
+
+  /// The brand colour for text, icons and outlines on a light or dark surface.
+  static Color get primaryInk => _pick(0xFF00796D, 0xFF3CFBE7);
+
+  /// A deep teal for fills that carry white text (avatars, rank badges).
+  static const primaryShade = Color(0xFF00796D);
   static const yellow = Color(0xFFFFC23D);
   static const yellowEdge = Color(0xFFE0A21F);
 
-  /// Text and icons on brand colours: always white.
-  static const onBrand = Colors.white;
+  /// Text and icons on the brand colour: a near-black teal.
+  static const onBrand = Color(0xFF032E2B);
+
+  /// Deep teal hero surfaces (splash, level card, plan card, word of the day)
+  /// that carry white text and aqua accents.
+  static const hero = Color(0xFF0A2C2F);
+  static const heroDeep = Color(0xFF051B1D);
+  static const heroSoft = Color(0xFFA9F3EA);
 
   // Text and surfaces
-  static Color get ink => _pick(0xFF1F1B3A, 0xFFF3F1FF);
-  static Color get muted => _pick(0xFF5C5878, 0xFFB9B4D6);
-  static Color get subtle => _pick(0xFF8F8AA8, 0xFF9590B4);
-  static Color get faint => _pick(0xFFA6A1BD, 0xFF77729A);
-  static Color get chevron => _pick(0xFFB5B0CC, 0xFF6F6A92);
-  static Color get border => _pick(0xFFE7E4F2, 0xFF312C55);
-  static Color get background => _pick(0xFFF6F3FF, 0xFF121026);
-  static Color get surface => _pick(0xFFFFFFFF, 0xFF1D1A35);
-  static Color get divider => _pick(0xFFF1EFF8, 0xFF28244A);
-  static Color get locked => _pick(0xFFECEAF3, 0xFF2A2746);
+  static Color get ink => _pick(0xFF13252A, 0xFFEEF8F7);
+  static Color get muted => _pick(0xFF4F6166, 0xFFA8BFC0);
+  static Color get subtle => _pick(0xFF82959A, 0xFF8AA2A4);
+  static Color get faint => _pick(0xFFA1B1B5, 0xFF6A8285);
+  static Color get chevron => _pick(0xFFADBDC1, 0xFF627A7D);
+  static Color get border => _pick(0xFFDFE8EA, 0xFF22393C);
+  static Color get background => _pick(0xFFF3F8F8, 0xFF0A1618);
+  static Color get surface => _pick(0xFFFFFFFF, 0xFF122225);
+  static Color get divider => _pick(0xFFECF2F3, 0xFF1A2E31);
+  static Color get locked => _pick(0xFFE6EDEE, 0xFF1D3134);
 
-  // Violet tints
-  static Color get tint50 => _pick(0xFFF1EDFF, 0xFF221C45);
-  static Color get tint100 => _pick(0xFFEDE8FF, 0xFF261F4D);
-  static Color get tint200 => _pick(0xFFE4DEFF, 0xFF2D2559);
-  static Color get tint300 => _pick(0xFFD9D1FF, 0xFF392E6E);
-  static Color get tint400 => _pick(0xFFC9BDFF, 0xFF483B8E);
+  // Brand tints
+  static Color get tint50 => _pick(0xFFE9FEFB, 0xFF0D2829);
+  static Color get tint100 => _pick(0xFFDDFDF9, 0xFF0F2E2F);
+  static Color get tint200 => _pick(0xFFC8FBF5, 0xFF123737);
+  static Color get tint300 => _pick(0xFFA6F7EE, 0xFF174645);
+  static Color get tint400 => _pick(0xFF7DF2E5, 0xFF1D5A57);
 
   // Feedback
   static Color get green => _pick(0xFF22A06B, 0xFF2DB57B);
@@ -93,6 +107,15 @@ enum LearningMode {
   final String blurb;
   final Color color;
   final Color _tint;
+
+  /// Modes open to learners now. The rest show as "Upcoming" and can't be picked.
+  bool get available => this == professional;
+
+  /// The mode new learners start in.
+  static const LearningMode launch = professional;
+
+  /// Available modes first, keeping the declared order within each group.
+  static List<LearningMode> get ordered => [...values.where((m) => m.available), ...values.where((m) => !m.available)];
 
   /// Pale mode background; in dark, the mode colour washed over the surface.
   Color get tint => AppColors.dark ? Color.alphaBlend(color.withValues(alpha: 0.2), AppColors.surface) : _tint;

@@ -140,12 +140,8 @@ class _LevelCard extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 124),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.violetLight, AppColors.violetDeep],
-        ),
-        boxShadow: [BoxShadow(color: AppColors.violetEdge, offset: const Offset(0, 6))],
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.hero, AppColors.heroDeep]),
+        boxShadow: const [BoxShadow(color: Color(0xFF02100F), offset: Offset(0, 6))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -167,7 +163,7 @@ class _LevelCard extends StatelessWidget {
                           '${learner.activeMode.short.toUpperCase()} · ${learner.level}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.eyebrow.copyWith(letterSpacing: 0.6, color: AppColors.tint300),
+                          style: AppText.eyebrow.copyWith(letterSpacing: 0.6, color: AppColors.primary),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -246,7 +242,7 @@ class _TodayLessonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
-      borderColor: AppColors.violet,
+      borderColor: AppColors.primaryEdge,
       edgeColor: AppColors.tint300,
       semanticLabel: "Today's lesson, ${lesson.minutes} minutes: ${lesson.title}. ${lesson.skills.map((s) => s.label).join(', ')}",
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -276,13 +272,13 @@ class _TodayLessonCard extends StatelessWidget {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.violet,
+                  color: AppColors.primary,
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: AppColors.violetEdge, offset: const Offset(0, 3))],
+                  boxShadow: [BoxShadow(color: AppColors.primaryEdge, offset: const Offset(0, 3))],
                 ),
                 child: const Padding(
                   padding: EdgeInsets.only(left: 2),
-                  child: AppIcon(AppIconPaths.play, size: 18, color: Colors.white, fill: Colors.white, strokeWidth: 2),
+                  child: AppIcon(AppIconPaths.play, size: 18, color: AppColors.onBrand, fill: AppColors.onBrand, strokeWidth: 2),
                 ),
               ),
             ],

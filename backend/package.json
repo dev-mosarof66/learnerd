@@ -19,7 +19,8 @@
     "test": "vitest run",
     "test:attack": "tsx scripts/attack-test.ts",
     "audio:listening": "tsx scripts/generate-listening-audio.ts",
-    "audio:review": "tsx scripts/review-listening-audio.ts"
+    "audio:review": "tsx scripts/review-listening-audio.ts",
+    "audio:sora": "tsx scripts/generate-sora-audio.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

@@ -122,7 +122,7 @@ class _DayDot extends StatelessWidget {
               fontSize: 12,
               height: 1.3,
               fontWeight: FontWeight.w900,
-              color: isToday ? AppColors.violet : AppColors.muted,
+              color: isToday ? AppColors.primaryInk : AppColors.muted,
             ),
           ),
         ],
@@ -151,16 +151,16 @@ class _DayDot extends StatelessWidget {
           height: size,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.violet,
+            color: AppColors.primary,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(color: AppColors.tint300, spreadRadius: 4),
-              BoxShadow(color: AppColors.violetEdge, offset: const Offset(0, 3)),
+              BoxShadow(color: AppColors.primaryEdge, offset: const Offset(0, 3)),
             ],
           ),
           child: Text(
             '${day.number}',
-            style: AppText.body.copyWith(fontSize: 16, height: 1, fontWeight: FontWeight.w900, color: Colors.white),
+            style: AppText.body.copyWith(fontSize: 16, height: 1, fontWeight: FontWeight.w900, color: AppColors.onBrand),
           ),
         );
       case DayStatus.locked:
@@ -211,7 +211,7 @@ class TomorrowCard extends StatelessWidget {
       label: 'Tomorrow, locked: ${lesson.title}',
       excludeSemantics: true,
       child: DashedBorderBox(
-        color: AppColors.dark ? AppColors.tint400 : const Color(0xFFCFC6F5),
+        color: AppColors.dark ? AppColors.tint400 : const Color(0xFFB5E9E3),
         radius: 20,
         child: Container(
           constraints: BoxConstraints(minHeight: compact ? 76 : 104),

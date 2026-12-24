@@ -115,7 +115,7 @@ class _SoraState extends State<Sora> with SingleTickerProviderStateMixin {
                           opacity: (0.45 + 0.55 * m.shadow).clamp(0, 1),
                           child: const DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: RadialGradient(colors: [Color(0x474F35C2), Color(0x004F35C2)]),
+                              gradient: RadialGradient(colors: [Color(0x4700A897), Color(0x0000A897)]),
                               borderRadius: BorderRadius.all(Radius.elliptical(100, 50)),
                             ),
                           ),

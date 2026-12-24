@@ -39,7 +39,7 @@ class ChooseModeScreen extends ConsumerWidget {
                           eyebrow: name.isEmpty ? 'Nice to meet you' : 'Nice to meet you, $name',
                           line1: 'What do you need',
                           line2: 'English for?',
-                          sub: 'Your level check and plan will focus on this. You can switch any time.',
+                          sub: 'Professional English is open now. More modes are on the way.',
                         ),
                       ),
                       const SizedBox(height: 28),
@@ -47,9 +47,13 @@ class ChooseModeScreen extends ConsumerWidget {
                         label: 'Learning mode',
                         child: Column(
                           children: [
-                            for (final m in LearningMode.values) ...[
-                              if (m != LearningMode.values.first) const SizedBox(height: 12),
-                              _ModeCard(mode: m, selected: o.mode == m, onTap: () => ref.read(onboardingProvider.notifier).setMode(m)),
+                            for (final m in LearningMode.ordered) ...[
+                              if (m != LearningMode.ordered.first) const SizedBox(height: 12),
+                              _ModeCard(
+                                mode: m,
+                                selected: o.mode == m,
+                                onTap: m.available ? () => ref.read(onboardingProvider.notifier).setMode(m) : null,
+                              ),
                             ],
                           ],
                         ),
@@ -83,61 +87,71 @@ class _ModeCard extends StatelessWidget {
 
   final LearningMode mode;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// Null for an upcoming mode, which can't be picked yet.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bd = selected ? AppColors.violet : AppColors.border;
+    final upcoming = onTap == null;
+    final bd = selected ? AppColors.primaryEdge : AppColors.border;
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
-      button: true,
-      label: '${mode.title}. ${mode.blurb}',
+      button: !upcoming,
+      enabled: !upcoming,
+      label: '${mode.title}. ${mode.blurb}${upcoming ? '. Upcoming' : ''}',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          constraints: const BoxConstraints(minHeight: 78),
-          margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.soft(const Color(0xFFF4F1FF)) : AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: bd, width: 2),
-            boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
-          ),
-          child: Row(
-            children: [
-              IconBadge(_modeIcons[mode]!, color: mode.color, background: mode.tint, size: 50, iconSize: 26, radius: 15),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(mode.title, style: AppText.title),
-                    const SizedBox(height: 2),
-                    Text(mode.blurb, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
-                  ],
+        child: Opacity(
+          opacity: upcoming ? 0.55 : 1,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            constraints: const BoxConstraints(minHeight: 78),
+            margin: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.tint50 : AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: bd, width: 2),
+              boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
+            ),
+            child: Row(
+              children: [
+                IconBadge(_modeIcons[mode]!, color: mode.color, background: mode.tint, size: 50, iconSize: 26, radius: 15),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(mode.title, style: AppText.title),
+                      const SizedBox(height: 2),
+                      Text(mode.blurb, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: selected ? AppColors.violet : AppColors.soft(const Color(0xFFD9D5E8)), width: 2),
-                ),
-                child: Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? AppColors.violet : Colors.transparent),
-                ),
-              ),
-            ],
+                const SizedBox(width: 10),
+                if (upcoming)
+                  TagChip('Upcoming', color: AppColors.muted, background: AppColors.tint50)
+                else
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: selected ? AppColors.primaryEdge : AppColors.soft(const Color(0xFFD3E0E2)), width: 2),
+                    ),
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? AppColors.primary : Colors.transparent),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

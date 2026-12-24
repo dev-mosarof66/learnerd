@@ -90,7 +90,7 @@ List<(String, int?, Color)> sectionScores(LevelCheckState s) {
   final r = s.result?.sections;
   const d = demoSectionScores;
   return [
-    ('Grammar', r == null ? d.grammar : r['grammar'], const Color(0xFF6C47FF)),
+    ('Grammar', r == null ? d.grammar : r['grammar'], const Color(0xFF00BFAE)),
     ('Listening', r == null ? d.listening : r['listening'], const Color(0xFF2563EB)),
     ('Speaking', r == null ? d.speaking : r['speaking'], const Color(0xFFE8590C)),
     ('Writing', r == null ? d.writing : r['writing'], const Color(0xFF0F8C7E)),

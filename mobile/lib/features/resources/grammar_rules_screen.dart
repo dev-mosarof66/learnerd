@@ -200,7 +200,7 @@ class _RuleCard extends StatelessWidget {
                   decoration: BoxDecoration(color: AppColors.tint100, borderRadius: BorderRadius.circular(10)),
                   child: Text(
                     rule.form,
-                    style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violetEdge),
+                    style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryEdge),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -224,10 +224,10 @@ class _RuleCard extends StatelessWidget {
                         children: [
                           Text(
                             'PRACTISE THIS RULE',
-                            style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+                            style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                           ),
                           const SizedBox(width: 4),
-                          AppIcon(AppIconPaths.chev, size: 16, color: AppColors.violet, strokeWidth: 2.8),
+                          AppIcon(AppIconPaths.chev, size: 16, color: AppColors.primaryInk, strokeWidth: 2.8),
                         ],
                       ),
                     ),

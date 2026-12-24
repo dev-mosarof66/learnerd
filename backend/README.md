@@ -61,6 +61,9 @@ logs, set `LOG_PRETTY=true` in `.env`.
 | `npm run typecheck`                     | Type-check the code and tests            |
 | `npm test`                              | Unit and in-process attack tests (Vitest) |
 | `npm run test:attack`                   | Attack simulation against the running stack |
+| `npm run audio:listening`               | Generate missing listening clips with Gemini TTS (`--force`, `--verify`, or clip codes) |
+| `npm run audio:review`                  | Gemini listens to every clip: voice, accent, pace, glitches, extra words |
+| `npm run audio:sora`                    | Generate Sora's bundled lines into `mobile/assets/audio/sora/` |
 
 ## API
 
@@ -104,19 +107,34 @@ Sign-in returns `{ accessToken, refreshToken, expiresIn, user, isNew }`.
 
 ### Level check (`/assessments`)
 
-The server picks every item. The app never sees an answer key.
+The server picks and scores every item; the app never sees an answer key.
+Guests can take the check before signing in: `POST /` returns a `token`,
+sent as `X-Assessment-Token` on the session's other calls. Only modes in
+`AVAILABLE_MODES` (default `professional`) can be started.
 
 | Route                            | Notes |
 | -------------------------------- | ----- |
-| `POST /`                         | `{ mode, beginner? }`. Makes the mode active. If a check is unfinished, returns it. `beginner: true` records an A1 result straight away. |
-| `POST /:id/next-item`            | `{ section, index, total, item }`, or `{ done: true }`. Asking again before answering returns the same item. |
+| `POST /`                         | Public. `{ mode, beginner? }` → `{ session, token }`. `beginner: true` records an A1 result straight away. |
+| `POST /:id/next-item`            | `{ section, index, total, item }`, or `{ done: true }`. Listening items carry `audioUrl` when a recorded clip exists. |
 | `POST /:id/responses`            | `{ itemId, answer }`, where `answer` is one of `{choice}`, `{notSure:true}`, `{seconds}`, `{skip:true}` (speaking only) or `{text}` (writing). |
 | `POST /:id/pause`, `/:id/resume` | |
-| `POST /:id/complete`             | Gives section scores, the overall score, the level, a range and estimates for the other modes. Calling it twice is safe. |
-| `GET /:id`, `/:id/results`, `/history` | |
+| `POST /:id/complete`             | Section scores, overall score, level, range and estimates for the other modes. Safe to repeat. |
+| `POST /:id/claim`                | Signed in. `{ token }` moves a guest check and its result to the account. `409 already_claimed` if another account has it. |
+| `GET /:id`, `/:id/results`, `/history` | `/history` needs sign-in. |
 
-There are 8 grammar items, 5 listening, 2 speaking (can be skipped) and 1
-writing task. Grammar and listening adapt to the learner, following doc §8.8.
+8 grammar items, 5 listening, 2 speaking (skippable) and 1 writing task, from
+a bank of 53 per mode. Grammar and listening adapt to the learner (doc §8.8).
+
+### Audio
+
+| Route                     | Notes |
+| ------------------------- | ----- |
+| `GET /audio/listening/<code>.mp3` | Recorded listening clips (`public/audio/listening`), cached for a week. |
+| `POST /api/v1/sora/greeting` | Public. `{ name }` (a first name only) → WAV of Sora saying "Great work, {name}!". Cached on disk in `var/tts-cache`, limited by `RATE_LIMIT_SORA_VOICE_PER_HOUR`. Needs `GEMINI_API_KEY`. |
+
+Clips are made with Gemini TTS (`GEMINI_TTS_MODEL`). Gemini appends a short
+full-volume beep to each clip; `cleanSpeech` cuts it off. Voices per clip are
+in `src/database/seeds/listening-voices.ts`; scripts in `.docs/listening-scripts.md`.
 
 ### Plans (`/learning-plans`)
 

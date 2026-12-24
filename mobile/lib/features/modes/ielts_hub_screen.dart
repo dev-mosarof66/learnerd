@@ -312,7 +312,7 @@ class _TaskCard extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: done ? const Color(0xFF15804F) : AppColors.surface,
-                border: Border.all(color: done ? const Color(0xFF15804F) : AppColors.soft(const Color(0xFFD9D5E8)), width: 2),
+                border: Border.all(color: done ? const Color(0xFF15804F) : AppColors.soft(const Color(0xFFD3E0E2)), width: 2),
               ),
               child: done ? const AppIcon(AppIconPaths.check, size: 16, color: Colors.white, strokeWidth: 3) : null,
             ),

@@ -47,7 +47,7 @@ class PlanReadyScreen extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _Perk(icon: _adapt, color: AppColors.violet, label: 'Plan adapts weekly'),
+                child: _Perk(icon: _adapt, color: AppColors.primaryInk, label: 'Plan adapts weekly'),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -85,10 +85,10 @@ class _PlanHeader extends StatelessWidget {
             gradient: LinearGradient(
               begin: const Alignment(-0.5, -0.87),
               end: const Alignment(0.5, 0.87),
-              colors: [const Color(0xFF8466FF), AppColors.violet, AppColors.violetEdge],
+              colors: const [Color(0xFF0F4446), AppColors.hero, AppColors.heroDeep],
               stops: const [0, 0.55, 1],
             ),
-            boxShadow: const [BoxShadow(color: Color(0xFF3D2A9E), offset: Offset(0, 6))],
+            boxShadow: const [BoxShadow(color: Color(0xFF02100F), offset: Offset(0, 6))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +103,7 @@ class _PlanHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              Text('${o.modeOrDefault.title} · ${o.levelShort}', style: AppText.small.copyWith(color: const Color(0xFFE4DCFF))),
+              Text('${o.modeOrDefault.title} · ${o.levelShort}', style: AppText.small.copyWith(color: AppColors.heroSoft)),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -119,7 +119,7 @@ class _PlanHeader extends StatelessWidget {
                               style: AppText.small.copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
-                                color: days[i] ? Colors.white : const Color(0xFFB9A8FF),
+                                color: days[i] ? Colors.white : const Color(0xFF5E8F8C),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -136,7 +136,7 @@ class _PlanHeader extends StatelessWidget {
                                 style: AppText.small.copyWith(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w900,
-                                  color: days[i] ? AppColors.ink : const Color(0xFFB9A8FF),
+                                  color: days[i] ? AppColors.ink : const Color(0xFF5E8F8C),
                                 ),
                               ),
                             ),
@@ -174,7 +174,7 @@ class _PlanRow extends StatelessWidget {
       decoration: first
           ? null
           : BoxDecoration(
-              border: Border(top: BorderSide(color: AppColors.soft(const Color(0xFFF1EEF9)), width: 2)),
+              border: Border(top: BorderSide(color: AppColors.soft(const Color(0xFFE8F0F1)), width: 2)),
             ),
       child: Row(
         children: [
@@ -185,7 +185,7 @@ class _PlanRow extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.tint50, borderRadius: BorderRadius.circular(12)),
             child: Text(
               '$index',
-              style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+              style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
             ),
           ),
           const SizedBox(width: 12),

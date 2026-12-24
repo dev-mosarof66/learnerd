@@ -62,7 +62,7 @@ class LessonTopBar extends StatelessWidget {
               icon: AppIcon(
                 close ? AppIconPaths.close : AppIconPaths.back,
                 size: close ? 22 : 24,
-                color: close ? AppColors.muted : AppColors.violet,
+                color: close ? AppColors.muted : AppColors.primaryInk,
                 strokeWidth: 2.8,
               ),
             ),
@@ -122,7 +122,7 @@ class QuestionHeader extends StatelessWidget {
 
 /// The sentence with its blank. [fill] shows a word in the blank in [color].
 class SentenceCard extends StatelessWidget {
-  const SentenceCard({super.key, this.fill, this.color = const Color(0xFFC9C2E8)});
+  const SentenceCard({super.key, this.fill, this.color = const Color(0xFFBFD6D8)});
 
   final String? fill;
   final Color color;
@@ -186,7 +186,7 @@ class OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, bd, edge, fg) = switch (look) {
       OptionLook.normal => (AppColors.surface, AppColors.border, AppColors.border, AppColors.ink),
-      OptionLook.selected => (AppColors.soft(const Color(0xFFF4F1FF)), AppColors.violet, AppColors.violet, AppColors.ink),
+      OptionLook.selected => (AppColors.tint50, AppColors.primaryEdge, AppColors.primaryEdge, AppColors.ink),
       OptionLook.correct => (AppColors.greenBg, AppColors.green, AppColors.soft(const Color(0xFF9FDDBE)), AppColors.green),
       OptionLook.wrong => (AppColors.redBg, AppColors.red, AppColors.soft(const Color(0xFFF7C9CB)), AppColors.red),
       OptionLook.faded => (AppColors.surface, AppColors.border, AppColors.border, AppColors.chevron),

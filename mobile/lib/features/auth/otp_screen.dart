@@ -93,7 +93,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
                       widthFactor: 1,
                       child: Text(
                         'Change',
-                        style: AppText.body.copyWith(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.violet),
+                        style: AppText.body.copyWith(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                       ),
                     ),
                   ),
@@ -174,7 +174,7 @@ class _CodeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filled = digit != null;
-    final border = current ? AppColors.violet : (filled ? const Color(0xFFB9A8FF) : AppColors.border);
+    final border = current ? AppColors.primaryEdge : (filled ? AppColors.tint400 : AppColors.border);
     final edge = current || filled ? AppColors.tint300 : AppColors.border;
     return Container(
       width: 46,
@@ -189,7 +189,7 @@ class _CodeBox extends StatelessWidget {
       child: filled
           ? Text(digit!, style: AppText.h1.copyWith(fontSize: 24))
           : current
-          ? SizedBox(width: 2, height: 26, child: ColoredBox(color: AppColors.violet))
+          ? SizedBox(width: 2, height: 26, child: ColoredBox(color: AppColors.primary))
           : null,
     );
   }

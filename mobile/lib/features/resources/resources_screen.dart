@@ -125,11 +125,11 @@ class _SavedButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppIcon(AppIconPaths.bookmark, size: 18, color: AppColors.violet, strokeWidth: 2.4),
+              AppIcon(AppIconPaths.bookmark, size: 18, color: AppColors.primaryInk, strokeWidth: 2.4),
               const SizedBox(width: 6),
               Text(
                 '$count',
-                style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet, height: 1.2),
+                style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk, height: 1.2),
               ),
             ],
           ),
@@ -190,18 +190,14 @@ class _WordOfTheDay extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final saved = ref.watch(savedResourcesProvider).contains(word.id);
-    final lilac = AppColors.tint300;
+    const lilac = AppColors.heroSoft;
     final white15 = AppText.body.copyWith(color: Colors.white);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.violetLight, AppColors.violetDeep],
-        ),
-        boxShadow: [BoxShadow(color: AppColors.violetEdge, offset: const Offset(0, 5))],
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.hero, AppColors.heroDeep]),
+        boxShadow: const [BoxShadow(color: Color(0xFF02100F), offset: Offset(0, 5))],
       ),
       child: Stack(
         children: [

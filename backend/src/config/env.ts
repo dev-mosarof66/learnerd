@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
+import { MODES } from '../utils/levels';
 
 const DEV_SECRET = 'dev-only-secret-change-me-0123456789abcdef';
 
@@ -33,6 +34,8 @@ const schema = z.object({
   RATE_LIMIT_HEALTH_PER_MINUTE: z.coerce.number().int().positive().default(60),
   /** Level checks one client may start per hour (the route is public). */
   RATE_LIMIT_ASSESSMENTS_PER_HOUR: z.coerce.number().int().positive().default(20),
+  /** Spoken greetings one client may request per hour (the route is public and may call Gemini). */
+  RATE_LIMIT_SORA_VOICE_PER_HOUR: z.coerce.number().int().positive().default(20),
 
   /** Connection hardening (slow clients, floods, overload). */
   REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
@@ -63,6 +66,18 @@ const schema = z.object({
 
   /** "log" prints codes to the worker log; development only. */
   SMS_PROVIDER: z.enum(['log']).default('log'),
+
+  /** Learning modes open to learners (comma separated). The others are "upcoming". */
+  AVAILABLE_MODES: z
+    .string()
+    .default('professional')
+    .transform((s) =>
+      s
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.enum(MODES)).min(1)),
 
   /** Google Gemini. Empty turns off the features that need it. */
   GEMINI_API_KEY: z.string().default(''),

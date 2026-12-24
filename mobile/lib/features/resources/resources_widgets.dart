@@ -89,7 +89,7 @@ class ListenButton extends StatelessWidget {
         child: SizedBox(
           width: 44,
           height: 44,
-          child: Center(child: AppIcon(AppIconPaths.speaker, size: 18, color: AppColors.violet, strokeWidth: 2.3)),
+          child: Center(child: AppIcon(AppIconPaths.speaker, size: 18, color: AppColors.primaryInk, strokeWidth: 2.3)),
         ),
       ),
     ),
