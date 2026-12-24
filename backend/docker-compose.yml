@@ -1,0 +1,90 @@
+# Local stack: Postgres, Redis, migrations + seed, the API and the worker.
+#   docker compose up --build
+# API: http://localhost:3000 (health at /health, routes under /api/v1)
+
+name: learnerd
+
+x-app: &app
+  build: .
+  image: learnerd-backend:dev
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    # Development: allows the built-in dev secrets and prints SMS codes in the worker log.
+    NODE_ENV: development
+    DATABASE_URL: postgres://learnerd:${POSTGRES_PASSWORD:-learnerd}@postgres:5432/learnerd
+    REDIS_URL: redis://redis:6379
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: learnerd
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-learnerd}
+      POSTGRES_DB: learnerd
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learnerd -d learnerd"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # BullMQ needs keys kept, never evicted.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Runs pending migrations and seeds the level-check bank, then exits.
+  migrate:
+    <<: *app
+    command: ["node", "dist/database/migrate.js"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: ["node", "dist/server.js"]
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  worker:
+    <<: *app
+    command: ["node", "dist/workers/index.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:

@@ -371,14 +371,17 @@ Avoid coupling the architecture to a particular hosting provider.
 
 ### 5.1 Primary navigation
 
-Four persistent tabs:
+Five persistent tabs:
 
 1.  **Home:** greeting, streak, level card for the active mode, this
     week's day strip, today's lesson, a preview of tomorrow, daily goal.
 2.  **Path:** the learning path for the active mode (see 5.4).
-3.  **Progress:** level, minutes per week, skill breakdown, weekly
+3.  **Resources:** a reference library to study at any time:
+    vocabulary with meanings, grammar rules, idioms and phrases (see
+    5.5).
+4.  **Progress:** level, minutes per week, skill breakdown, weekly
     review, achievements.
-4.  **Profile:** stats, learning plan, learning mode, achievements,
+5.  **Profile:** stats, learning plan, learning mode, achievements,
     reminders, settings.
 
 The bottom navigation should remain consistent across the authenticated
@@ -409,19 +412,38 @@ There is no registration form, email verification or password reset.
 -   Listening
 -   Speaking
 -   Writing
--   Pause/resume and exit confirmation
--   Your level (result as a percentage, converted to a level for the
-    chosen mode, with a button to save the result)
+-   No exit: once started, the check must be finished (learners who
+    can't take it choose "I'm a complete beginner" on the intro)
+-   Sora hosts the check: a stage card opens each round, a journey bar
+    shows progress, and "Not sure" lets learners skip a question
+    honestly instead of guessing
+-   Your level (drumroll reveal; result as a percentage, converted to a
+    level for the chosen mode) → CONTINUE
 
-#### Customise (after sign-in)
+#### Customise and plan (before sign-in, on the guest session)
 
 -   1/4 Interests (feeds the recommendation engine)
 -   2/4 Schedule (days per week, minutes per day)
--   3/4 Reminder time (drives daily notifications)
+-   3/4 Reminder time (drives daily notifications; can be turned off)
 -   4/4 How you found us (skippable)
--   Profile ready → BUILD MY PLAN
--   Building your plan
--   Your plan is ready → START LEARNING → Home
+-   Summary ("Here's your summary"): the level with the four skill
+    bars, then mode, focus (the two weakest skills), schedule,
+    reminder, interests and how they found us, each with an icon and
+    Edit → BUILD MY PLAN
+-   Building your plan: a counting percentage, a progress bar, the step
+    in progress, and a status checklist
+-   Forecast ("Give yourself 12 weeks"): two lines, with LearNerd and
+    without practice, over the level boundaries, with the first
+    level-up marked, plus three outcomes written for the mode →
+    SAVE MY PLAN → Sign in
+-   LearNerd Plus paywall, right after sign-in: what Plus adds, plan
+    cards (yearly and weekly), CONTINUE, Restore, and close or NOT NOW
+    to stay on the free plan → Home
+-   Your plan (week 1 at a glance) is opened later from Profile
+
+The sign-in screens listed under "Welcome and sign-in" come **after**
+the forecast; "Log in" on the name screen also opens them directly for
+returning learners.
 
 Theme is not part of onboarding; it lives in Settings.
 
@@ -429,6 +451,8 @@ Theme is not part of onboarding; it lives in Settings.
 
 -   Home (active mode only)
 -   Learning path
+-   Resources hub, Vocabulary, Grammar rules, Idioms and phrases (see
+    5.5)
 -   Switch learning mode
 -   Recommendations
 
@@ -514,31 +538,60 @@ flowchart TD
     B -->|Skip or Get started| C[Your name]
     C --> D[Choose your mode]
     D --> E[Level check intro]
-    E --> F[Grammar and words]
+    E --> F[Grammar]
     F --> G[Listening]
     G --> H[Speaking]
     H --> I[Writing]
-    I --> J[Your level: % and level for the mode]
-    J -->|Save my result| K[Sign in: Google / Apple / phone]
-    K -->|Phone| L[Phone number] --> M[Verify code]
-    K -->|SSO| N
-    M --> N[Customise 1/4 interests]
+    I --> J[Your level: drumroll, % and level for the mode]
+    E -->|I'm a complete beginner| N
+    J -->|Continue| N[Customise 1/4 interests]
     N --> O[2/4 schedule] --> P[3/4 reminder time] --> Q[4/4 how you found us]
-    Q --> R[Profile ready] -->|Build my plan| S[Building your plan]
-    S --> T[Your plan is ready] -->|Start learning| U[Home]
+    Q --> R[Summary: You're all set] -->|Build my plan| S[Building your plan]
+    S --> T[Forecast: where you could be in 12 weeks]
+    T -->|Save my plan| K[Sign in: Google / Apple / phone]
+    K -->|Phone| L[Phone number] --> M[Verify code] --> V[LearNerd Plus paywall]
+    K -->|SSO| V
+    V -->|Continue, or close / Not now| U[Home]
+    C -->|Already have an account? Log in| K
 ```
 
 Rules:
 
--   The name, mode and level check happen **before** sign-in. They run
-    on an anonymous guest session; signing in attaches the guest
-    session, its answers and result to the new account. Unclaimed
-    guest sessions expire.
+-   Everything up to the forecast happens **before** sign-in, on an
+    anonymous guest session: name, mode, level check, interests,
+    schedule, reminder, how they found us, and the built plan. Signing
+    in attaches the guest session and all of it to the account, then
+    opens Home. Unclaimed guest sessions expire.
+-   The learner sees their level and their plan before being asked to
+    sign in: value first, account second. Sign-in is still required
+    before Home, so XP, streaks and progress always belong to an
+    account.
 -   The result screen shows a percentage and the level it converts to
     for the chosen mode (CEFR for Everyday, Academic and Professional;
     an estimated band for IELTS), clearly labelled as an estimate.
+-   The summary lists everything the plan is built from, each with an
+    Edit link that opens that step and returns to the summary.
+-   Sign-in leads to the LearNerd Plus paywall, then Home. Closing it
+    keeps the learner on the free plan; it is never a dead end. Learners
+    who already have Plus skip it. Prices, plan lengths and which
+    features are Plus-only are still to be decided; the app shows
+    placeholders and charges nothing yet. Mobile subscriptions go
+    through the App Store and Google Play billing (see 10.11).
+-   The paywall and the forecast use no invented social proof (ratings,
+    review or user counts) until real figures exist.
+-   The forecast is a motivational estimate, not a prediction. It
+    starts from the level-check score and adds a weekly gain that grows
+    with the square root of weekly practice minutes (relative to 75
+    minutes a week) and slows near the top:
+    `gain = 3.0 × sqrt(weekly_minutes / 75) × (1 − score / 105)`,
+    capped at 95, over 12 weeks. The "without practice" line slides
+    0.15 points a week. The first week the forecast reaches a new level
+    is marked. It is labelled as an estimate and is
+    replaced by the engine's own forecast once real progress data
+    exists (see section 7.7).
 -   "Already have an account? Log in" on the name screen skips straight
-    to sign-in for returning learners.
+    to sign-in for returning learners, then the paywall (skipped if they
+    already have Plus) and Home.
 
 ### 5.4 Learning path
 
@@ -573,6 +626,50 @@ small card on Home.
 Tomorrow unlocks at the start of the learner's next local day (their
 timezone), not when today's lesson ends, so learners cannot binge ahead
 of the plan. Finishing today early shows practice and review instead.
+
+### 5.5 Resources
+
+The Resources tab is a library the learner can open at any time, outside
+the daily plan. Unlike the path, nothing in it is locked. It is filtered
+by the active mode and level, so an Everyday learner sees casual phrases
+and everyday rules while a Professional learner sees work vocabulary,
+email phrases and workplace grammar.
+
+  Section             What it holds
+  ------------------- -------------------------------------------------
+  Word of the day     One word for the mode: meaning, Bangla meaning,
+                      pronunciation (IPA and audio), an example sentence
+  Vocabulary          Words by topic, each with part of speech, IPA,
+                      a simple English meaning, a Bangla meaning, an
+                      example and audio; filter by topic or Saved;
+                      flashcard practice from the list
+  Grammar rules       Rules for the mode, each with a plain
+                      explanation, the form, a correct example, a
+                      common wrong one, a Bangla tip and a "practise
+                      this rule" link; status New, Practising or Learned
+  Idioms and phrases  Three tabs: Daily phrases, Idioms, Phrasal verbs;
+                      each item has a meaning, a Bangla meaning, an
+                      example with audio and a usage tag (Casual, Work,
+                      Both)
+  Pronunciation       English sounds with audio, minimal pairs
+  Common mistakes     Errors typical for Bangla speakers (missing
+                      articles, third-person -s, tense with time words)
+  Mode extras         Professional: email and meeting templates;
+                      Academic: linking words and paper phrases; IELTS:
+                      band-descriptor phrases and task templates
+
+Rules:
+
+-   Search covers words, rules and phrases in the active mode.
+-   Any item can be saved (star). Saved words feed spaced review
+    (`vocabulary_reviews`) and can appear in practice sets.
+-   Reading resources earns no XP and never changes levels; only tests
+    change levels (7.6). A grammar rule is marked Learned from test
+    results, not from reading it.
+-   Items the learner got wrong in lessons are surfaced first in the
+    matching section ("from your mistakes").
+-   Bangla meanings follow the "Explanations in" language setting and
+    can be hidden.
 
 ------------------------------------------------------------------------
 
@@ -953,6 +1050,137 @@ confidence is low.
 -   Re-assess over time rather than treating the first estimate as
     permanent.
 
+### 8.8 Level check v1: adaptive and fair to every mode
+
+The level check is the onboarding placement test for the learner's
+**active mode** (see 5.1). It is adaptive: each answer changes what comes
+next, so a beginner is not drowned in C1 questions and a strong learner is
+not bored by A1 ones. The same number of questions then gives a much more
+precise level, and a retake does not repeat the same set.
+
+> **App status.** The current app still runs a fixed demo set (8 grammar
+> questions, 5 clips, 2 prompts, 1 email). It moves to this design when the
+> assessment endpoints (12.4) are live. The intro copy ("A short check that
+> adapts as you answer") describes this design.
+
+#### Blueprint
+
+| Section | Items | Adaptive | Starts at | Ends |
+|---|---|---|---|---|
+| Grammar and words | 8 | Yes, item by item | B1 | After 8 items |
+| Listening | 5 clips | Yes, clip by clip | The grammar estimate | After 5 clips |
+| Speaking | 2 prompts | Prompt choice only | The running estimate | After 2 answers or "I can't speak right now" |
+| Writing | 1 task | Prompt choice only | The running estimate | When submitted |
+
+The length is fixed in v1, so the progress bars stay honest ("3 of 8").
+Stopping early once the estimate is stable comes later (see "Later"
+below).
+
+#### Ability estimate
+
+-   Levels are indexed A1 = 0, A2 = 1, B1 = 2, B2 = 3, C1 = 4. Each item
+    has a level `b` (later, a calibrated difficulty).
+-   The learner's ability `θ` starts at 2.0 (B1) for grammar. For listening
+    it starts from the grammar `θ`.
+-   After each answer `x` (1 correct, 0 wrong), with `n` items answered so
+    far in the section:
+    -   `p = 1 / (1 + e^(-1.7 (θ - b)))`, the chance of a correct answer
+    -   `θ ← θ + k (x - p)`, where `k = 1.6 / (1 + 0.5 n)`
+    -   `θ` is clamped to [-0.5, 4.5]
+-   The step `k` shrinks as evidence grows. Early answers move the
+    estimate a lot and later ones fine-tune it. All right from B1 ends
+    near C1; all wrong ends near A1.
+
+#### Choosing the next item
+
+1.  Target level = `round(θ)`, clamped to A1 to C1.
+2.  Candidates: items for the learner's mode (shared basics plus that
+    mode's own items) that this learner has not seen before, including in
+    earlier checks.
+3.  Take an item at the target level, falling back to the nearest level.
+    Pick randomly among equals, and weight down items with high exposure.
+4.  Speaking and writing prompts come from the band of the combined
+    grammar and listening estimate: A1 to A2, B1, or B2 and up.
+
+#### Section scores and the overall level
+
+-   A section score is the ability, not the percentage correct. A good
+    adaptive test keeps learners near 50% correct by design.
+-   Convert `θ` to 0 to 100 by interpolating between band centres: A1 10,
+    A2 30, B1 50, B2 67, C1 82. Cap at 89, so the check never claims C2,
+    which it does not test.
+-   Speaking and writing are scored 0 to 100 against the rubrics in 8.5
+    and 8.6.
+-   Overall = the average of the sections the learner actually did. A
+    skipped speaking section does not count as zero. The overall score maps
+    to CEFR with the existing bands (A1 0–20, A2 20–40, B1 40–60, B2 60–75,
+    C1 75–90).
+-   Show the level with honest confidence ("B2, likely between B1 and
+    B2"). On the result screen, the levels for the other modes are labelled
+    as estimates until the learner checks that mode.
+
+#### Fair to every mode
+
+A learner is placed on the English they came for. An Everyday learner is
+never judged on office email.
+
+-   **Per-mode banks.** Grammar and listening draw from shared basics plus
+    the mode's own contexts:
+
+    | Mode | Contexts |
+    |---|---|
+    | Everyday | Cafés, family, weekends, neighbours, travel |
+    | Academic | Lectures, essays, deadlines, studies |
+    | Professional | Meetings, clients, invoices, email |
+    | IELTS | Charts, trends, opinions, test-style tasks |
+
+-   **The writing task matches the mode:**
+
+    | Mode | Task | Aim |
+    |---|---|---|
+    | Everyday | A short message to a friend (turn down a party, suggest another day) | 25–60 words |
+    | Academic | A short opinion paragraph on a study topic | 40–80 words |
+    | Professional | A short email (move a meeting) | 40–80 words |
+    | IELTS | A short opinion on a Task 2 style statement | 40–80 words |
+
+-   **Speaking prompts** use everyday topics at every level (yourself, your
+    weekend, a decision you made), so they suit every mode.
+-   **"I'm a complete beginner"** skips the check and starts at A1. Nobody
+    is forced through questions they cannot read.
+-   **Open decision:** a shorter blueprint for Everyday (6 grammar, 4
+    clips, 1 prompt, the short message), since daily-life learners are
+    often the least test-confident.
+
+#### Item bank size (per mode, at launch)
+
+| Section | Minimum | Why |
+|---|---|---|
+| Grammar and words | 30 items (6 per level, about half shared) | 8 adaptive items can stay at one level; retakes need fresh items |
+| Listening | 15 clips (3 per level) | 5 clips with room for retakes |
+| Speaking | 2 prompts per band | Two answers per check |
+| Writing | 1 to 3 tasks per band | Variety on retakes |
+
+Every item carries the fields in 8.3, plus `level` (A1 to C1), `modes`
+(empty = all) and, once calibrated, `difficulty` and `discrimination`.
+
+#### Where it runs
+
+-   The server owns the path. `POST /assessments/:sessionId/next-item`
+    returns one item at a time without its answer key, and the response
+    is scored on the server (12.4).
+-   Store `θ` before and after each response in `assessment_responses`.
+    Item calibration and reliability checks (8.7) need that trace.
+
+#### Later
+
+-   Calibrate items with a 2PL IRT model once each has about 200
+    responses. Then choose items by maximum information, not nearest
+    level.
+-   Stop a section early when the standard error of `θ` falls below a
+    threshold, with a minimum and a maximum number of items.
+-   Use the placement result to seed the first week, and keep adjusting
+    from lesson results (re-assess over time, see 8.7).
+
 ------------------------------------------------------------------------
 
 ## 9. Content generation and quality assurance
@@ -1043,8 +1271,9 @@ Responsibilities:
 -   Sign in with Google and Apple (SSO).
 -   Sign in with a phone number and a one-time SMS code (send, verify,
     resend with rate limits).
--   Guest sessions for name, mode choice and the level check before
-    sign-in, and attaching them to the account on sign-in.
+-   Guest sessions for everything before sign-in (name, mode, level
+    check, preferences and the initial plan), and attaching them to the
+    account on sign-in.
 -   Session and refresh tokens.
 -   Linking more sign-in methods to one account.
 -   Account status.
@@ -1212,7 +1441,9 @@ erDiagram
 -   `user_sessions`
 -   `linked_accounts` (Google, Apple, phone)
 -   `phone_verifications` (hashed one-time codes, expiry, attempts)
--   `guest_sessions` (pre-sign-in name, mode and level check)
+-   Guests are `users` rows with status `guest` (no separate guest
+    table), so the level check, preferences and initial plan already
+    belong to a user before sign-in.
 -   `user_devices`
 
 #### Learner profile
@@ -1265,6 +1496,16 @@ erDiagram
 -   `mistake_records`
 -   `saved_vocabulary`
 -   `vocabulary_reviews`
+
+#### Resources library
+
+-   `resource_items` (word, rule, phrase, idiom, phrasal verb, sound,
+    mistake or template; mode, level, topic, usage tag)
+-   `resource_translations` (meaning per explanation language, such as
+    Bangla)
+-   `resource_examples` (example sentences with audio)
+-   `saved_resources` (a learner's starred items)
+-   `daily_resources` (word of the day per mode and date)
 
 #### Gamification
 
@@ -1380,7 +1621,16 @@ GET    /auth/me
 ```
 
 SSO and phone sign-in accept the guest session token and attach its
-name, mode and level-check result to the account.
+name, mode, level-check result, preferences and initial plan to the
+account. Until then, the preferences and initial-plan endpoints accept
+the guest session token in place of a user token.
+
+In the backend, `POST /auth/guest` returns access and refresh tokens for
+a `guest` user. Sign-in takes the guest access token as `guestToken`. A
+new Google, Apple or phone identity turns that guest into the account
+(status `active`). An identity that already has an account gets the
+guest's level checks and plans moved over, with any modes, name and
+preferences it lacks; then the guest is deleted.
 
 ### 12.3 Learner profile endpoints
 
@@ -1414,6 +1664,12 @@ GET    /assessments/history
 The server must decide the next assessment item. The client must not
 calculate the official assessment path.
 
+`next-item` returns the item without its answer key, plus where the
+learner is: `{ section, index, total, item }`, for example `{ "section":
+"grammar", "index": 3, "total": 8, "item": {...} }`. When a section ends,
+it returns the next section's first item. After writing, it returns
+`{ "done": true }`. The adaptive rules are in 8.8.
+
 ### 12.5 Learning plan endpoints
 
 ``` text
@@ -1438,6 +1694,20 @@ POST   /activity-sessions/:sessionId/responses
 POST   /activity-sessions/:sessionId/hints
 POST   /activity-sessions/:sessionId/complete
 POST   /activity-sessions/:sessionId/exit
+```
+
+### 12.6a Resources endpoints
+
+``` text
+GET    /resources                  sections and counts for the active mode
+GET    /resources/today            word of the day for the active mode
+GET    /resources/:section         items in a section (vocabulary, rules,
+                                   phrases, idioms, phrasal-verbs, ...);
+                                   filters: topic, level, saved, q
+GET    /resources/items/:itemId
+GET    /resources/search?q=
+POST   /resources/items/:itemId/save
+DELETE /resources/items/:itemId/save
 ```
 
 ### 12.7 Progress endpoints
@@ -2136,8 +2406,8 @@ is complete.
 -   Build onboarding screens.
 
 **Exit criteria:** A user can enter their name, pick a mode, take the
-level check as a guest, sign in with Google, Apple or phone, and
-customise their plan.
+level check, customise and build their plan, and see their forecast as
+a guest, then sign in with Google, Apple or phone to save it all.
 
 ### Milestone 2 --- Diagnostic assessment
 

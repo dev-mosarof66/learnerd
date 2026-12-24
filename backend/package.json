@@ -1,0 +1,56 @@
+{
+  "name": "learnerd-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LearNerd API and background worker",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "start:worker": "node dist/workers/index.js",
+    "migrate": "node dist/database/migrate.js",
+    "dev": "tsx watch src/server.ts",
+    "dev:worker": "tsx watch src/workers/index.ts",
+    "dev:migrate": "tsx src/database/migrate.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:attack": "tsx scripts/attack-test.ts",
+    "audio:listening": "tsx scripts/generate-listening-audio.ts",
+    "audio:review": "tsx scripts/review-listening-audio.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "bullmq": "^6.9.0",
+    "compression": "^1.8.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "google-auth-library": "^11.4.1",
+    "helmet": "^9.0.0",
+    "ioredis": "^6.2.0",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "rate-limit-redis": "^6.0.2",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/autocannon": "^7.12.7",
+    "@types/compression": "^1.8.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "autocannon": "^9.0.0",
+    "pino-pretty": "^13.2.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
