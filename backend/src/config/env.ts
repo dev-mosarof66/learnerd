@@ -48,6 +48,20 @@ const schema = z.object({
   /** Shed load with 503 when the event loop lags more than this. 0 turns it off. */
   MAX_EVENT_LOOP_LAG_MS: z.coerce.number().int().min(0).default(200),
 
+  /** Run the queue workers inside the API process, for hosts with no separate worker service. */
+  RUN_WORKER_IN_API: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  /** Apply migrations and seeds when the API starts, for hosts with no pre-deploy step. */
+  MIGRATE_ON_START: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+
+  /** Object storage bucket for listening clips and Sora's greeting cache; empty looks for another *BUCKET* name (see config/storage.ts). */
+  STORAGE_BUCKET: z.string().default(''),
+
   DATABASE_URL: z.string().url().default('postgres://learnerd:learnerd@localhost:5433/learnerd'),
   REDIS_URL: z.string().default('redis://localhost:6380'),
 

@@ -1,0 +1,71 @@
+# Render Blueprint for the backend on the free plan.
+# Free plans have no separate worker or pre-deploy step, so the API runs the
+# queue workers and the migrations itself. Postgres is external (e.g. Neon).
+# Fill the `sync: false` values in the Render dashboard; never commit them.
+
+services:
+  - type: web
+    name: learnerd-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render's load balancer is one hop in front of the API.
+      - key: TRUST_PROXY
+        value: '1'
+      - key: RUN_WORKER_IN_API
+        value: 'true'
+      - key: MIGRATE_ON_START
+        value: 'true'
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: learnerd-redis
+          property: connectionString
+      # Neon's pooled connection string, ending in ?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OTP_SECRET
+        generateValue: true
+      - key: SMS_NET_BD_API_KEY
+        sync: false
+      - key: SMS_NET_BD_SENDER_ID
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Neon Object Storage: listening clips and Sora's greeting cache
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_BUCKET_NAME_S3
+        sync: false
+      - key: FCM_PROJECT_ID
+        sync: false
+      - key: FCM_CLIENT_EMAIL
+        sync: false
+      - key: FCM_PRIVATE_KEY
+        sync: false
+
+  - type: keyvalue
+    name: learnerd-redis
+    plan: free
+    region: singapore
+    # BullMQ needs keys kept, never evicted.
+    maxmemoryPolicy: noeviction
+    # Reachable only from services in this account.
+    ipAllowList: []

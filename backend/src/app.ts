@@ -3,6 +3,7 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env';
 import { logger } from './config/logger';
 import { AUDIO_DIR } from './config/paths';
+import { audioFromStorage } from './controllers/audio.controller';
 import { health } from './controllers/health.controller';
 import { compression } from './middlewares/compression';
 import { errorHandler } from './middlewares/error-handler';
@@ -41,8 +42,13 @@ export function createApp() {
 
   app.get('/health', healthLimiter, health);
 
-  // Recorded clips (listening items). Files never change under a name, so they cache for a week.
-  app.use('/audio', apiLimiter, express.static(AUDIO_DIR, { index: false, maxAge: '7d', immutable: true, fallthrough: true }));
+  // Recorded clips (listening items): from disk, else from the bucket. Files never change under a name, so they cache for a week.
+  app.use(
+    '/audio',
+    apiLimiter,
+    express.static(AUDIO_DIR, { index: false, maxAge: '7d', immutable: true, fallthrough: true }),
+    audioFromStorage,
+  );
 
   // The per-client limit runs before the body is read, so a flood costs little.
   app.use('/api/v1', apiLimiter, express.json({ limit: env.MAX_BODY_SIZE, strict: true }), apiRoutes);

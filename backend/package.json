@@ -20,9 +20,11 @@
     "test:attack": "tsx scripts/attack-test.ts",
     "audio:listening": "tsx scripts/generate-listening-audio.ts",
     "audio:review": "tsx scripts/review-listening-audio.ts",
-    "audio:sora": "tsx scripts/generate-sora-audio.ts"
+    "audio:sora": "tsx scripts/generate-sora-audio.ts",
+    "storage:upload-audio": "tsx scripts/upload-audio.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
     "@google/genai": "^3.12.0",
     "bullmq": "^6.9.0",
     "compression": "^1.8.2",
