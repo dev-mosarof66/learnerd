@@ -3,6 +3,9 @@ import type { Mode } from '../utils/levels';
 
 export type PlanStatus = 'building' | 'ready' | 'active' | 'superseded' | 'failed';
 
+/** Who wrote the plan: Gemini, or the fixed rules when Gemini was off or failed. */
+export type PlanSource = 'ai' | 'rules';
+
 export interface PlanInputs {
   mode: Mode;
   levelScore: number;
@@ -11,6 +14,8 @@ export interface PlanInputs {
   interests: string[];
   /** The two weakest skills from the level check. */
   focus: string[];
+  /** The level check the plan reads its evidence (the actual answers) from. */
+  resultId?: string | null;
 }
 
 export interface Forecast {
@@ -37,6 +42,11 @@ export class LearningPlan {
   @Column({ type: 'text', default: 'building' }) status!: PlanStatus;
 
   @Column({ type: 'text', nullable: true }) title!: string | null;
+
+  /** A short note to the learner on what the week works on and why. */
+  @Column({ type: 'text', nullable: true }) summary!: string | null;
+
+  @Column({ type: 'text', nullable: true }) source!: PlanSource | null;
 
   /** Snapshot of everything the plan was built from. */
   @Column({ type: 'jsonb' }) inputs!: PlanInputs;

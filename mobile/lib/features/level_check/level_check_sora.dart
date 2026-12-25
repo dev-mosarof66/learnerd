@@ -39,7 +39,7 @@ class CheckRound {
       1,
       'Grammar',
       AppIconPaths.page,
-      Color(0xFF00BFAE),
+      Color(0xFF6C47FF),
       'First up, grammar! Pick the word that fits each gap.',
       SoraMood.clap,
     ),
@@ -332,7 +332,7 @@ class _Stop extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
-        border: Border.all(color: bd, width: 2),
+        border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
       ),
       child: done
           ? const AppIcon(AppIconPaths.check, size: 14, color: AppColors.onBrand, strokeWidth: 3)
@@ -397,8 +397,8 @@ class _StageCardState extends ConsumerState<StageCard> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'ROUND ${r.step} OF 4 · ${r.name.toUpperCase()}',
-                    style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.1, color: AppColors.readable(r.color)),
+                    'Round ${r.step} of 4 · ${r.name}',
+                    style: AppText.eyebrow.copyWith(fontSize: 13, color: AppColors.readable(r.color)),
                   ),
                 ),
               ],

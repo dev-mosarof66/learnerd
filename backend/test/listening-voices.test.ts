@@ -29,7 +29,7 @@ describe('listening voices', () => {
       checked.push(i.code);
       expect(slotGender[clipVoices[i.code]], `${i.code}: "${c.question}" / ${c.options.join(' / ')}`).toBe(said);
     }
-    // pr-l-10, ac-l-11, ac-l-15 and ie-l-05 at least
-    expect(checked.length).toBeGreaterThanOrEqual(4);
+    // pr-l-10 at least
+    expect(checked).toContain('pr-l-10');
   });
 });

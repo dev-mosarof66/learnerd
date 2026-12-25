@@ -14,7 +14,7 @@ import 'lesson_state.dart';
 class LessonCompleteScreen extends ConsumerWidget {
   const LessonCompleteScreen({super.key});
 
-  static const _soft = Color(0xFFA9F3EA);
+  static const _soft = Color(0xFFC9C0FF);
 
   void _finish(BuildContext context, WidgetRef ref) {
     ref.read(lessonAnswerProvider.notifier).reset();
@@ -32,13 +32,13 @@ class LessonCompleteScreen extends ConsumerWidget {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Scaffold(
-          backgroundColor: const Color(0xFF051B1D),
+          backgroundColor: const Color(0xFF17113F),
           body: DecoratedBox(
             decoration: const BoxDecoration(
               gradient: RadialGradient(
                 center: Alignment(0, -0.44),
                 radius: 1.35,
-                colors: [Color(0xFF0F4446), Color(0xFF0A2C2F), Color(0xFF051B1D)],
+                colors: [Color(0xFF3A2A9A), Color(0xFF22195E), Color(0xFF17113F)],
                 stops: [0, 0.55, 1],
               ),
             ),
@@ -127,7 +127,7 @@ class LessonCompleteScreen extends ConsumerWidget {
                           onPressed: () => context.go(Routes.lessonQuestion),
                           style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Colors.white),
                           child: Text(
-                            'REVIEW ANSWERS',
+                            'Review answers',
                             style: AppText.body.copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.6,

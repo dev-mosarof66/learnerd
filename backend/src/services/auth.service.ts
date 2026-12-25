@@ -8,6 +8,7 @@ import { logger } from '../config/logger';
 import { smsQueue } from '../config/queues';
 import { redis } from '../config/redis';
 import { verifyAccessToken } from '../utils/tokens';
+import { notifyQuietly } from './notification.service';
 import { dropReminder, syncReminder } from './reminder.service';
 import { createUser, issueTokens, publicPair, type TokenPair } from './token.service';
 
@@ -17,9 +18,16 @@ const OTP_COOLDOWN_SECONDS = 30;
 const OTP_PER_HOUR = 5;
 
 /** Starts a guest: the app gets tokens on the first onboarding screen. */
-export async function startGuest(input: { displayName?: string; timezone?: string }, userAgent?: string): Promise<TokenPair> {
+export async function startGuest(
+  input: { displayName?: string; timezone?: string; explanationLanguage?: string },
+  userAgent?: string,
+): Promise<TokenPair> {
   return db.transaction(async (m) => {
-    const user = await createUser(m, 'guest', { displayName: input.displayName ?? null, timezone: input.timezone ?? 'UTC' });
+    const user = await createUser(m, 'guest', {
+      displayName: input.displayName ?? null,
+      timezone: input.timezone ?? 'UTC',
+      ...(input.explanationLanguage ? { explanationLanguage: input.explanationLanguage } : {}),
+    });
     return publicPair(await issueTokens(user, userAgent, m));
   });
 }
@@ -79,13 +87,21 @@ export async function signIn(
 
   if (merged) await dropReminder(merged).catch((err) => logger.warn({ err }, 'Could not drop guest reminder'));
   await syncReminder(userId).catch((err) => logger.warn({ err, userId }, 'Could not sync reminder'));
+  if (isNew) {
+    await notifyQuietly(userId, {
+      type: 'welcome',
+      title: 'Welcome to LearNerd!',
+      body: 'Your account is ready. Plan updates and reminders from Sora will show up here.',
+      dedupeKey: 'welcome',
+    });
+  }
   return { ...pair, isNew };
 }
 
 /**
  * Moves a guest's onboarding work into an existing account, then deletes the
- * guest. Level checks and plans move over; modes, profile and preferences
- * fill only what the account doesn't have yet.
+ * guest. Level checks and plans move over; modes and display name fill only
+ * what the account doesn't have yet; language and preferences take the guest's.
  */
 async function mergeGuest(m: EntityManager, guestId: string, targetId: string): Promise<void> {
   const p = [guestId, targetId];
@@ -129,9 +145,31 @@ async function mergeGuest(m: EntityManager, guestId: string, targetId: string): 
       WHERE t.user_id = $2 AND g.user_id = $1 AND t.display_name IS NULL`,
     p,
   );
+  // The guest just chose their language, so it wins.
+  await m.query(
+    `UPDATE learner_profiles t SET explanation_language = g.explanation_language, updated_at = now()
+       FROM learner_profiles g
+      WHERE t.user_id = $2 AND g.user_id = $1`,
+    p,
+  );
   // Preferences: the guest just answered them, so they are the freshest.
-  await m.query(`DELETE FROM learning_preferences WHERE user_id = $2 AND EXISTS (SELECT 1 FROM learning_preferences WHERE user_id = $1)`, p);
+  await m.query(
+    `DELETE FROM learning_preferences WHERE user_id = $2 AND EXISTS (SELECT 1 FROM learning_preferences WHERE user_id = $1)`,
+    p,
+  );
   await m.query(`UPDATE learning_preferences SET user_id = $2 WHERE user_id = $1`, p);
+
+  // Saves and past mistakes join the account's; duplicates stay with the guest and go with it.
+  await m.query(
+    `INSERT INTO saved_resources (user_id, resource_id, created_at)
+     SELECT $2, resource_id, created_at FROM saved_resources WHERE user_id = $1 ON CONFLICT DO NOTHING`,
+    p,
+  );
+  await m.query(
+    `INSERT INTO learner_mistakes (user_id, source, before, after, why, created_at)
+     SELECT $2, source, before, after, why, created_at FROM learner_mistakes WHERE user_id = $1 ON CONFLICT DO NOTHING`,
+    p,
+  );
 
   await m.delete(User, { id: guestId });
   logger.info({ guestId, userId: targetId }, 'Merged guest into account');

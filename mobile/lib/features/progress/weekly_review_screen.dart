@@ -51,27 +51,12 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
         child: PhoneFrame(
           child: Column(
             children: [
-              const TopBar(),
+              const TopBar(title: 'Weekly review'),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 4, AppSpace.screenX, 16),
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('WEEKLY REVIEW', style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2)),
-                              const SizedBox(height: 6),
-                              Semantics(header: true, child: Text('Week $week report', style: AppText.h1)),
-                            ],
-                          ),
-                        ),
-                        const Sora(mood: SoraMood.clap, width: 56, height: 72),
-                      ],
-                    ),
+                    Semantics(header: true, child: Text('Week $week report', style: AppText.h2)),
                     const SizedBox(height: 14),
                     const _StatsCard(),
                     const SizedBox(height: 14),
@@ -83,13 +68,13 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                           _CardLabel('HOW WEEK $next WAS BUILT FOR YOU'),
                           const SizedBox(height: 10),
                           _Change(
-                            'MORE',
+                            'More',
                             const Color(0xFFA63F06),
                             AppColors.soft(const Color(0xFFFFF1E6)),
                             'Past tenses. You missed 46% of these questions.',
                           ),
                           const SizedBox(height: 10),
-                          _Change('LESS', const Color(0xFF0F6B3E), AppColors.greenBg, 'Meeting vocabulary. You have mastered it.'),
+                          _Change('Less', const Color(0xFF0F6B3E), AppColors.greenBg, 'Meeting vocabulary. You have mastered it.'),
                           const SizedBox(height: 10),
                           _Change(
                             'NEW',
@@ -167,7 +152,7 @@ class _StatsCard extends StatelessWidget {
         excludeSemantics: true,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(color: const Color(0xFF134044), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: const Color(0xFF5A3BE0), borderRadius: BorderRadius.circular(14)),
           child: Column(
             children: [
               Text(v, style: AppText.h1.copyWith(fontSize: 22, color: Colors.white)),
@@ -206,7 +191,7 @@ class _CardLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    child: Text(text, style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 0.6, color: AppColors.muted)),
+    child: Text(text, style: AppText.eyebrow.copyWith(fontSize: 13, color: AppColors.muted)),
   );
 }
 
@@ -296,8 +281,7 @@ class ChoicePill extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? AppColors.tint50 : AppColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: bd, width: 2),
-              boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 3))],
+              border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,

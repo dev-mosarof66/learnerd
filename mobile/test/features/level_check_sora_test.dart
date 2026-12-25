@@ -33,11 +33,11 @@ void main() {
     appRouter.go('/level-check/grammar');
     await _wait(tester, 600);
 
-    expect(find.text('ROUND 1 OF 4 · GRAMMAR'), findsOneWidget);
+    expect(find.text('Round 1 of 4 · Grammar'), findsOneWidget);
     expect(find.text('4 short rounds · about 12 min'), findsOneWidget);
     await tester.tap(_textCI("Let's go"));
     await _wait(tester, 400);
-    expect(find.text('GRAMMAR · 1 OF 8'), findsOneWidget);
+    expect(find.text('Grammar · 1 of 8'), findsOneWidget);
 
     await tester.tap(_textCI('Not sure'));
     await _wait(tester, 300);
@@ -47,7 +47,7 @@ void main() {
     expect(api.answers, [
       {'notSure': true},
     ]);
-    expect(find.text('GRAMMAR · 2 OF 8'), findsOneWidget);
+    expect(find.text('Grammar · 2 of 8'), findsOneWidget);
     expect(find.text(notSureLines.first), findsNothing);
     await _wait(tester, 3000);
   });

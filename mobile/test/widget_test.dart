@@ -21,8 +21,8 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('CONTINUE'));
-    await tester.tap(find.text('CHECK'));
+    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Check'));
     expect(taps, 1);
   });
 

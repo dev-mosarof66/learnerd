@@ -2,7 +2,6 @@ import type { AssessmentItem, AssessmentResult, AssessmentSession } from '../mod
 import { BLUEPRINT } from '../services/assessment-engine';
 import { listeningAudioUrl } from '../services/audio.service';
 import type { NextItem } from '../services/assessment.service';
-import { clamp, levelLabel, MODE_OFFSET, MODES } from '../utils/levels';
 
 /** What the learner sees of an item: never the answer key. */
 /** A question as the app sees it. Listening items carry their recorded clip when there is one. */
@@ -36,10 +35,5 @@ export const resultView = (r: AssessmentResult) => ({
   overall: r.overall,
   levelLabel: r.levelLabel,
   range: { low: r.rangeLow, high: r.rangeHigh },
-  // Rough guesses for the other modes until each is checked on its own.
-  estimates: MODES.filter((m) => m !== r.mode).map((m) => {
-    const score = clamp(r.overall - MODE_OFFSET[r.mode] + MODE_OFFSET[m], 0, 100);
-    return { mode: m, score, levelLabel: levelLabel(m, score) };
-  }),
   createdAt: r.createdAt,
 });

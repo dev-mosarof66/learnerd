@@ -57,7 +57,6 @@ class FakeLevelCheckApi implements LevelCheckApi {
     rangeLow: 'B1',
     rangeHigh: 'B2',
     sections: {'grammar': 70, 'listening': 66, 'speaking': 48, 'writing': 58},
-    estimates: [(LearningMode.everyday, 68, 'B2'), (LearningMode.academic, 52, 'B1'), (LearningMode.ielts, 62, 'Band 6.5')],
   );
 
   @override

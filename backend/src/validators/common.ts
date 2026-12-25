@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { env } from '../config/env';
+import { LANGUAGES } from '../utils/languages';
 import { MODES } from '../utils/levels';
 
 export const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use 24-hour HH:MM.');
@@ -18,5 +19,10 @@ export const timezone = z
     }
   }, 'Unknown time zone.');
 
-/** A mode learners can use now; the others are upcoming (AVAILABLE_MODES). */
-export const availableMode = z.enum(MODES).refine((m) => env.AVAILABLE_MODES.includes(m), { message: 'This mode is coming soon' });
+/** The learning mode. Only Professional English exists. */
+export const availableMode = z.enum(MODES);
+
+/** The learner's own language, if it is open now (AVAILABLE_LANGUAGES). */
+export const availableLanguage = z
+  .enum(LANGUAGES)
+  .refine((l) => env.AVAILABLE_LANGUAGES.includes(l), { message: 'This language is not available yet.' });

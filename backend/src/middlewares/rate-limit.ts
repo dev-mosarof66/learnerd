@@ -62,6 +62,9 @@ export const assessmentStartLimiter = limiter('assessment-start', env.RATE_LIMIT
 /** Sora's spoken greeting calls Gemini on a cache miss. */
 export const soraVoiceLimiter = limiter('sora-voice', env.RATE_LIMIT_SORA_VOICE_PER_HOUR, 60 * 60_000);
 
+/** Polishing a message always calls Gemini. Mounted after authenticate, so it counts per learner. */
+export const polishLimiter = limiter('polish', env.RATE_LIMIT_POLISH_PER_HOUR, 60 * 60_000);
+
 /** /health touches the database; Docker's own checks (loopback) are exempt. */
 export const healthLimiter = limiter('health', env.RATE_LIMIT_HEALTH_PER_MINUTE, 60_000, {
   skip: (req) => LOOPBACK.has(req.socket.remoteAddress ?? ''),

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+<defs><linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A897FF"/><stop offset="1" stop-color="#4F35C2"/></linearGradient>
+<linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4F9F5"/><stop offset="1" stop-color="#B8EEE4"/></linearGradient></defs>
+<ellipse cx="84" cy="110" rx="44" ry="6" fill="#000" opacity="0.12"/>
+<rect x="56" y="8" width="56" height="100" rx="12" fill="url(#ph)"/><rect x="62" y="18" width="44" height="76" rx="6" fill="url(#sc)"/>
+<circle cx="84" cy="44" r="12" fill="#14B8A6"/><path d="M78 40q0 10 10 10l3-3-4-3-2 2q-3-1-4-4l2-2-3-4z" fill="#fff"/>
+<rect x="70" y="64" width="28" height="5" rx="2.5" fill="#0F8C7E"/><rect x="74" y="74" width="20" height="4" rx="2" fill="#7EE3D3"/>
+<path d="M124 40a18 18 0 0 1 0 28M134 32a30 30 0 0 1 0 44" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+<path d="M146 14h34a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8h-22l-10 8v-8h-2a8 8 0 0 1-8-8v-14a8 8 0 0 1 8-8z" fill="#FFC23D"/>
+<circle cx="154" cy="29" r="3" fill="#fff"/><circle cx="164" cy="29" r="3" fill="#fff"/><circle cx="174" cy="29" r="3" fill="#fff"/>
+<path d="M28 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF"/>
+</svg>

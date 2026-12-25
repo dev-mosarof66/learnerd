@@ -81,7 +81,7 @@ class _Radio extends StatelessWidget {
     height: 22,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      border: Border.all(color: on ? AppColors.primaryEdge : AppColors.soft(const Color(0xFFD3E0E2)), width: 2),
+      border: Border.all(color: on ? AppColors.primaryEdge : AppColors.soft(const Color(0xFFD9D5E8)), width: 2),
     ),
     alignment: Alignment.center,
     child: on

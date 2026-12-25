@@ -33,6 +33,6 @@ export function loadShedding(maxLagMs: number): RequestHandler {
     res
       .status(503)
       .set('Retry-After', '2')
-      .json({ error: { code: 'overloaded', message: 'The server is busy. Try again in a moment.' }, meta: { requestId: req.id } });
+      .json({ error: { code: 'overloaded', message: 'Something went wrong. Please try again in a moment.' }, meta: { requestId: req.id } });
   };
 }

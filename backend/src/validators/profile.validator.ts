@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { availableMode, hhmm, tag, timezone } from './common';
+import { availableLanguage, availableMode, hhmm, tag, timezone } from './common';
 
 export const profilePatch = z
   .object({
     displayName: z.string().trim().min(1).max(40).nullable(),
     timezone,
-    explanationLanguage: z.enum(['bn', 'en']),
+    explanationLanguage: availableLanguage,
   })
   .partial()
   .strict();

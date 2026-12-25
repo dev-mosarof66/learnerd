@@ -21,4 +21,7 @@ export class PlanActivity {
   @Column({ type: 'text', nullable: true }) skill!: string | null;
 
   @Column({ type: 'int' }) minutes!: number;
+
+  /** One line on what the learner does, and why it is in their plan. */
+  @Column({ type: 'text', nullable: true }) description!: string | null;
 }

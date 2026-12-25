@@ -3,8 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/widgets.dart';
+import '../../state/auth_session.dart';
 import '../../state/session.dart';
-import 'profile_screen.dart' show formatReminder;
+import '../auth/sign_in_flow.dart';
+import '../notifications/notifications_state.dart';
+
+/// "8:00 PM" for a reminder time, or "Off".
+String formatReminder(TimeOfDay? t) {
+  if (t == null) return 'Off';
+  final h = t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod;
+  return '$h:${t.minute.toString().padLeft(2, '0')} ${t.period == DayPeriod.am ? 'AM' : 'PM'}';
+}
 
 /// Settings (design board "Settings").
 class SettingsScreen extends ConsumerWidget {
@@ -14,41 +23,44 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(appPrefsProvider);
     final reminder = ref.watch(onboardingProvider.select((o) => o.reminder));
+    final logins = ref.watch(linkedLoginsProvider).value;
     final notifier = ref.read(appPrefsProvider.notifier);
     return Scaffold(
       body: SafeArea(
         child: PhoneFrame(
           child: Column(
             children: [
-              const TopBar(),
+              const TopBar(title: 'Settings'),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 6, AppSpace.screenX, 28),
                   children: [
-                    Semantics(header: true, child: Text('Settings', style: AppText.h1)),
-                    const _GroupLabel('ACCOUNT', top: 10),
+                    const _GroupLabel('Account', top: 10),
                     RowGroup(
                       children: [
-                        ListRow(icon: AppIconPaths.edit, label: 'Edit profile', onTap: () => context.push(Routes.name)),
+                        ListRow(icon: AppIconPaths.edit, label: 'Edit profile', onTap: () => context.push('${Routes.name}?edit=1')),
+                        // TODO(backend): linking another sign-in method. Read only until then.
                         ListRow(
                           icon: AppIconPaths.phone,
                           label: 'Phone number',
-                          value: '•••• 4521',
-                          onTap: () => context.push(Routes.phone),
+                          trailing: Text(_maskedPhone(logins?.phone), style: AppText.small),
                         ),
                         ListRow(
                           icon: AppIconPaths.link,
                           label: 'Linked accounts',
-                          value: 'Google',
-                          onTap: () => context.push(Routes.signIn),
+                          trailing: Text(_providerNames(logins?.providers), style: AppText.small),
                         ),
                       ],
                     ),
                     const _GroupLabel('APP'),
                     RowGroup(
                       children: [
-                        // TODO(settings): a picker for the explanation language.
-                        ListRow(icon: AppIconPaths.globe, label: 'Explanations in', value: prefs.explanationLanguage, onTap: () {}),
+                        ListRow(
+                          icon: AppIconPaths.globe,
+                          label: 'Your language',
+                          value: ref.watch(onboardingProvider.select((o) => o.language)).native,
+                          onTap: () => context.push('${Routes.language}?edit=1'),
+                        ),
                         _ThemeRow(value: prefs.themeMode, onChanged: notifier.setTheme),
                         ListRow(
                           icon: AppIconPaths.clock,
@@ -64,16 +76,22 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const _GroupLabel('ABOUT'),
+                    const _GroupLabel('About'),
                     // TODO(settings): open the terms and privacy pages.
                     RowGroup(
                       children: [
+                        // TODO(help): a help & support screen.
+                        ListRow(
+                          icon: AppIconPaths.help,
+                          label: 'Help & support',
+                          trailing: Text('Upcoming', style: AppText.small),
+                        ),
                         ListRow(icon: AppIconPaths.doc, label: 'Terms of service', onTap: () {}),
                         ListRow(icon: AppIconPaths.shield, label: 'Privacy policy', onTap: () {}),
                       ],
                     ),
                     const SizedBox(height: 14),
-                    _LogOutButton(onPressed: () => _confirmLogOut(context)),
+                    _LogOutButton(onPressed: () => _confirmLogOut(context, ref)),
                   ],
                 ),
               ),
@@ -84,7 +102,14 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmLogOut(BuildContext context) async {
+  static String _maskedPhone(String? phone) => phone == null ? 'Not added' : '•••• ${phone.substring(phone.length - 4)}';
+
+  static String _providerNames(List<String>? providers) {
+    const names = {'google': 'Google', 'apple': 'Apple', 'phone': 'Phone'};
+    return providers == null || providers.isEmpty ? 'None' : providers.map((p) => names[p] ?? p).join(', ');
+  }
+
+  Future<void> _confirmLogOut(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -110,7 +135,12 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true && context.mounted) context.go(Routes.splash);
+    if (ok != true || !context.mounted) return;
+    await ref.read(pushSyncProvider.notifier).stop();
+    await ref.read(authSessionProvider.notifier).signOut();
+    if (!context.mounted) return;
+    clearLearner(ref);
+    context.go(Routes.splash);
   }
 }
 
@@ -125,7 +155,7 @@ class _GroupLabel extends StatelessWidget {
     padding: EdgeInsets.fromLTRB(4, top, 4, 8),
     child: Semantics(
       header: true,
-      child: Text(text, style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1, color: AppColors.muted)),
+      child: Text(text, style: AppText.eyebrow.copyWith(fontSize: 13, color: AppColors.muted)),
     ),
   );
 }
@@ -199,11 +229,7 @@ class _ThemeOption extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           height: 40,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? AppColors.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(11),
-            boxShadow: selected ? [BoxShadow(color: AppColors.tint300, offset: const Offset(0, 2))] : null,
-          ),
+          decoration: BoxDecoration(color: selected ? AppColors.surface : Colors.transparent, borderRadius: BorderRadius.circular(11)),
           child: Text(
             label,
             style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: selected ? AppColors.primaryInk : AppColors.muted),

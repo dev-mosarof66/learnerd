@@ -112,10 +112,7 @@ class _LevelCheckFrameState extends ConsumerState<LevelCheckFrame> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          widget.eyebrow.toUpperCase(),
-                                          style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2),
-                                        ),
+                                        Text(widget.eyebrow, style: AppText.eyebrow.copyWith(fontSize: 13)),
                                         const SizedBox(height: 6),
                                         Semantics(header: true, child: Text(widget.title, style: AppText.h1)),
                                       ],
@@ -207,8 +204,7 @@ class OptionButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? AppColors.tint50 : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: bd, width: 2),
-            boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
+            border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
           ),
           child: Text(
             label,
@@ -243,7 +239,7 @@ class LinkAction extends StatelessWidget {
         foregroundColor: AppColors.primaryInk,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      child: Text(label.toUpperCase(), style: AppText.button.copyWith(fontSize: 15, color: AppColors.primaryInk)),
+      child: Text(label, style: AppText.button.copyWith(fontSize: 15, color: AppColors.primaryInk)),
     ),
   );
 }

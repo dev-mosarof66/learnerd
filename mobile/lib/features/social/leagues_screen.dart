@@ -44,10 +44,10 @@ class LeaguesScreen extends ConsumerWidget {
         child: PhoneFrame(
           child: Column(
             children: [
-              const TopBar(),
+              const TopBar(title: 'Leagues'),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 0, AppSpace.screenX, 24),
+                  padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 12, AppSpace.screenX, 24),
                   children: [
                     Semantics(
                       label: 'League tiers: Bronze, Silver, Gold, Sapphire, Ruby. You are in Gold.',
@@ -186,7 +186,7 @@ class _PromotionDivider extends StatelessWidget {
         children: [
           line,
           const SizedBox(width: 8),
-          Text('PROMOTION ZONE', style: AppText.eyebrow.copyWith(letterSpacing: 0.6, color: const Color(0xFF0F6B3E))),
+          Text('Promotion zone', style: AppText.eyebrow.copyWith(color: const Color(0xFF0F6B3E))),
           const SizedBox(width: 8),
           line,
         ],

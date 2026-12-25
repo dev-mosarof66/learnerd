@@ -9,10 +9,7 @@ import { levelLabel, type Mode } from '../utils/levels';
 export const FORECAST_WEEKS = 12;
 
 export const MODE_NAMES: Record<Mode, string> = {
-  everyday: 'Everyday English',
-  academic: 'Academic English',
   professional: 'Professional English',
-  ielts: 'IELTS',
 };
 
 /** Starter week-1 lessons per mode: [title, skill]. TODO(content): from the lesson catalogue. */
@@ -24,28 +21,11 @@ export const LESSONS: Record<Mode, [string, string][]> = {
     ['Small talk before meetings', 'Listening'],
     ['Useful phrases for meetings', 'Vocabulary'],
   ],
-  everyday: [
-    ['Greetings and small talk', 'Speaking'],
-    ['Ordering food and drinks', 'Vocabulary'],
-    ['Texting friends naturally', 'Writing'],
-    ['Asking for directions', 'Listening'],
-    ['Present simple for routines', 'Grammar'],
-  ],
-  academic: [
-    ['Introducing yourself in class', 'Speaking'],
-    ['Following a short lecture', 'Listening'],
-    ['Linking words for essays', 'Writing'],
-    ['Academic word list: set 1', 'Vocabulary'],
-    ['The passive in reports', 'Grammar'],
-  ],
-  ielts: [
-    ['Speaking Part 1: about you', 'Speaking'],
-    ['Listening Section 1', 'Listening'],
-    ['Task 1: describing a chart', 'Writing'],
-    ['Skimming and scanning', 'Reading'],
-    ['Band-boosting vocabulary', 'Vocabulary'],
-  ],
 };
+
+/** Skills a lesson may train. */
+export const SKILLS = ['Grammar', 'Vocabulary', 'Listening', 'Speaking', 'Writing', 'Reading'] as const;
+export type Skill = (typeof SKILLS)[number];
 
 export interface ActivityDraft {
   dayIndex: number;
@@ -53,33 +33,73 @@ export interface ActivityDraft {
   title: string;
   skill: string | null;
   minutes: number;
+  description: string | null;
 }
 
+/** A lesson to put in a lesson day, from the rules or from Gemini. */
+export interface LessonDraft {
+  title: string;
+  skill: string;
+  description: string | null;
+}
+
+const CHECK_IN_MINUTES = 3;
+
 /**
- * One item per practice day: a quick check-in on day 3 (weeks of 4+ days),
- * the week test on the last day, lessons in between, weakest skills first.
+ * The shape of the week, one item per practice day: a quick check-in on day 3
+ * (weeks of 4+ days), the week test on the last day, lessons in between.
  */
-export function weekOne(inputs: PlanInputs): ActivityDraft[] {
+export function weekSlots(inputs: PlanInputs): ActivityKind[] {
   const n = Math.min(7, Math.max(1, inputs.daysPerWeek));
+  return Array.from({ length: n }, (_, i): ActivityKind => (i === n - 1 ? 'weekly_test' : i === 2 && n >= 4 ? 'check_in' : 'lesson'));
+}
+
+export const lessonCount = (inputs: PlanInputs) => weekSlots(inputs).filter((k) => k === 'lesson').length;
+
+/** The fixed starter lessons for the mode, weakest skills first. */
+export function rulesLessons(inputs: PlanInputs, count = lessonCount(inputs)): LessonDraft[] {
   const focus = inputs.focus.map((f) => f.toLowerCase());
   const rank = (skill: string) => {
     const i = focus.indexOf(skill.toLowerCase());
     return i === -1 ? focus.length : i;
   };
   const lessons = [...LESSONS[inputs.mode]].sort((a, b) => rank(a[1]) - rank(b[1]));
-  const min = inputs.minutesPerDay;
-  const out: ActivityDraft[] = [];
-  let next = 0;
-  for (let i = 0; i < n; i++) {
-    if (i === n - 1) out.push({ dayIndex: i, kind: 'weekly_test', title: 'Week 1 test', skill: 'All skills', minutes: min });
-    else if (i === 2 && n >= 4) out.push({ dayIndex: i, kind: 'check_in', title: 'Quick check-in', skill: null, minutes: 3 });
-    else {
-      const [title, skill] = lessons[next++ % lessons.length]!;
-      out.push({ dayIndex: i, kind: 'lesson', title, skill, minutes: min });
-    }
-  }
-  return out;
+  return Array.from({ length: count }, (_, i) => {
+    const [title, skill] = lessons[i % lessons.length]!;
+    return { title, skill, description: null };
+  });
 }
+
+/** Fills the week's lesson days with `lessons`, in order. */
+export function assembleWeek(inputs: PlanInputs, lessons: LessonDraft[]): ActivityDraft[] {
+  const min = inputs.minutesPerDay;
+  let next = 0;
+  return weekSlots(inputs).map((kind, dayIndex): ActivityDraft => {
+    if (kind === 'weekly_test')
+      return {
+        dayIndex,
+        kind,
+        title: 'Week 1 test',
+        skill: 'All skills',
+        minutes: min,
+        description: 'A short test of everything this week. It shapes week 2.',
+      };
+    if (kind === 'check_in')
+      return {
+        dayIndex,
+        kind,
+        title: 'Quick check-in',
+        skill: null,
+        minutes: CHECK_IN_MINUTES,
+        description: '5 quick questions so Sora can tune your plan.',
+      };
+    const l = lessons[next++ % lessons.length]!;
+    return { dayIndex, kind, title: l.title, skill: l.skill, minutes: min, description: l.description };
+  });
+}
+
+/** Week 1 from the fixed rules: the fallback when Gemini is off or fails. */
+export const weekOne = (inputs: PlanInputs): ActivityDraft[] => assembleWeek(inputs, rulesLessons(inputs));
 
 /** Weekly gain shrinks with practice time (square root) and as the score rises. */
 export function forecastScores(start: number, daysPerWeek: number, minutesPerDay: number, weeks = FORECAST_WEEKS): number[] {

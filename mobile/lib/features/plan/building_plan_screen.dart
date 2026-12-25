@@ -6,16 +6,27 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/widgets.dart';
 import '../../state/session.dart';
+import 'plan_state.dart';
 import 'plan_summary.dart';
 
-/// Seconds at which each step ticks, the bar's fill time, and the hand-off.
+/// Seconds (on the animation's own clock) at which each step ticks, the
+/// ring's fill time, and the hand-off.
 const _stepsDoneAt = [0.6, 1.5, 2.4, 3.3];
 const _fillSeconds = 3.8;
 const _totalSeconds = 4.3;
+
+/// While the server writes the plan the animation creeps up to here and
+/// waits, with "Writing your week 1 lessons" still spinning.
+const _holdAt = 2.25;
+
+/// Real time the creep to [_holdAt] takes: the first steps at normal speed,
+/// then slower and slower (Gemini usually answers in about 5 seconds).
+const _creep = Duration(seconds: 16);
 const _checkGreen = Color(0xFF15804F);
 
-/// Board "Building": an animated "building your plan" moment that moves on
-/// to the plan by itself (or on tap).
+/// Board "Building": Sora builds the plan on the server (Gemini writes week 1
+/// from the level-check answers). The steps run while it works, wait on the
+/// last lesson step until the plan is ready, then move on to the forecast.
 class BuildingPlanScreen extends ConsumerStatefulWidget {
   const BuildingPlanScreen({super.key});
 
@@ -23,29 +34,43 @@ class BuildingPlanScreen extends ConsumerStatefulWidget {
   ConsumerState<BuildingPlanScreen> createState() => _BuildingPlanScreenState();
 }
 
-class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with TickerProviderStateMixin {
+class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with SingleTickerProviderStateMixin {
   // Tickers, not Timers: both stop when the screen is disposed.
   late final AnimationController _progress = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: (_totalSeconds * 1000) ~/ 1),
   );
-  late final AnimationController _orbit = AnimationController(vsync: this, duration: const Duration(seconds: 12));
   bool _left = false;
 
   @override
   void initState() {
     super.initState();
-    // TODO(backend): build the plan on the server and wait for it here.
+    _progress.addStatusListener((s) {
+      // The ring only runs to the end once the plan is ready.
+      if (s == AnimationStatus.completed) _continue();
+    });
+    _begin();
+  }
+
+  /// Starts the build and the creep towards [_holdAt].
+  void _begin() {
     _progress
-      ..addStatusListener((s) {
-        if (s == AnimationStatus.completed) _continue();
-      })
-      ..forward();
-    _orbit.repeat();
+      ..value = 0
+      ..animateTo(_holdAt / _totalSeconds, duration: _creep, curve: const _FastThenSlow());
+    // Providers can't change while this widget is being built.
+    Future.microtask(() {
+      if (mounted) ref.read(planBuildProvider.notifier).start();
+    });
+  }
+
+  /// The plan is ready: play the remaining steps at normal speed.
+  void _finish() {
+    final left = (1 - _progress.value) * _totalSeconds * 1000;
+    _progress.animateTo(1, duration: Duration(milliseconds: math.max(400, left.round())));
   }
 
   void _continue() {
-    if (_left || !mounted) return;
+    if (_left || !mounted || ref.read(planBuildProvider) is! PlanReady) return;
     _left = true;
     context.go(Routes.forecast);
   }
@@ -53,25 +78,29 @@ class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with Ti
   @override
   void dispose() {
     _progress.dispose();
-    _orbit.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final o = ref.watch(onboardingProvider);
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (reduce && _orbit.isAnimating) _orbit.stop();
+    final plan = ref.watch(planBuildProvider);
+    ref.listen(planBuildProvider, (_, next) {
+      if (next is PlanReady) _finish();
+      if (next is PlanFailed) _progress.stop();
+    });
+    final ready = plan is PlanReady;
+    final failed = plan is PlanFailed ? plan : null;
     final steps = [
-      'Reading your level check',
+      'Reading your level check answers',
       'Matching topics you enjoy',
-      'Planning week 1 around your days',
+      'Writing your week 1 lessons',
       o.reminder == null ? 'Saving your schedule' : 'Setting your ${formatTime(o.reminder!)} reminder',
     ];
     return Scaffold(
       body: Semantics(
-        button: true,
-        label: 'Building your plan. Continue to your plan',
+        button: ready,
+        label: ready ? 'Your plan is ready. Continue to your plan' : 'Building your plan',
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _continue,
@@ -85,7 +114,7 @@ class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with Ti
                   final pct = (fill * 100).round();
                   // The step still running, or the last one once all are done.
                   final running = _stepsDoneAt.indexWhere((d) => t < d);
-                  final status = running == -1 ? 'Your plan is ready!' : '${steps[running]}…';
+                  final status = failed?.message ?? (running == -1 ? 'Your plan is ready!' : '${steps[running]}…');
                   return SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(
                       AppSpace.screenX,
@@ -102,9 +131,9 @@ class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with Ti
                             alignment: Alignment.center,
                             children: [
                               ExcludeSemantics(
-                                child: RotationTransition(
-                                  turns: _orbit,
-                                  child: const CustomPaint(size: Size(170, 170), painter: _DashedRing()),
+                                child: CustomPaint(
+                                  size: const Size(170, 170),
+                                  painter: _DottedProgress(fill, on: AppColors.primary, off: AppColors.tint200),
                                 ),
                               ),
                               Container(
@@ -113,7 +142,7 @@ class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with Ti
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   gradient: RadialGradient(
-                                    colors: [AppColors.soft(const Color(0xFFD4F8F3)), const Color(0x00D4F8F3)],
+                                    colors: [AppColors.soft(const Color(0xFFE9E2FF)), const Color(0x00E9E2FF)],
                                     stops: const [0, 0.7],
                                   ),
                                 ),
@@ -134,11 +163,6 @@ class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with Ti
                         ),
                         const SizedBox(height: 8),
                         const ScreenTitle(center: true, size: 26, line1: 'Building your plan'),
-                        const SizedBox(height: 18),
-                        SizedBox(
-                          width: double.infinity,
-                          child: AppProgressBar(value: fill, height: 12, label: 'Plan progress'),
-                        ),
                         const SizedBox(height: 12),
                         Semantics(
                           liveRegion: true,
@@ -148,13 +172,14 @@ class _BuildingPlanScreenState extends ConsumerState<BuildingPlanScreen> with Ti
                             style: AppText.small.copyWith(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primaryInk),
                           ),
                         ),
+                        if (failed != null) ...[const SizedBox(height: 14), RetryButton(onPressed: _begin)],
                         const SizedBox(height: 20),
                         AppCard(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('STATUS', style: AppText.eyebrow.copyWith(letterSpacing: 1.1, color: AppColors.muted)),
+                              Text('Status', style: AppText.eyebrow.copyWith(color: AppColors.muted)),
                               const SizedBox(height: 2),
                               for (var i = 0; i < steps.length; i++) _Step(label: steps[i], since: t - _stepsDoneAt[i]),
                             ],
@@ -227,26 +252,45 @@ class _Step extends StatelessWidget {
   }
 }
 
-/// The dashed orbit around Sora.
-class _DashedRing extends CustomPainter {
-  const _DashedRing();
+/// The progress ring around Sora: a circle of dots that fill clockwise from
+/// the top, with the newest dot a little larger.
+class _DottedProgress extends CustomPainter {
+  const _DottedProgress(this.value, {required this.on, required this.off});
+
+  final double value;
+  final Color on;
+  final Color off;
+
+  static const _dots = 40;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF9FEDE4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.butt;
-    final r = size.width / 2 - 1.5;
     final c = size.center(Offset.zero);
-    const dashes = 60;
-    const sweep = 2 * math.pi / dashes;
-    for (var i = 0; i < dashes; i++) {
-      canvas.drawArc(Rect.fromCircle(center: c, radius: r), i * sweep, sweep * 0.55, false, paint);
+    final r = size.width / 2 - 5;
+    final lit = (value * _dots).round();
+    for (var i = 0; i < _dots; i++) {
+      final a = -math.pi / 2 + i * 2 * math.pi / _dots;
+      final p = c + Offset(math.cos(a), math.sin(a)) * r;
+      final head = i == lit - 1 && lit < _dots;
+      canvas.drawCircle(p, head ? 4.5 : 3, Paint()..color = i < lit ? on : off);
     }
   }
 
   @override
-  bool shouldRepaint(_DashedRing oldDelegate) => true; // colours follow the theme
+  bool shouldRepaint(_DottedProgress old) => old.value != value || old.on != on || old.off != off;
+}
+
+/// The creep to the hold point: the first two steps at normal speed, then
+/// an ease-out, so the ring keeps moving but never seems stuck or done.
+class _FastThenSlow extends Curve {
+  const _FastThenSlow();
+
+  /// Share of [_creep] spent on the first 1.7 animation-seconds (real time
+  /// matches the original pace), and the share of the distance they cover.
+  static const _split = 1.7 / 16;
+  static const _covered = 1.7 / _holdAt;
+
+  @override
+  double transformInternal(double t) =>
+      t < _split ? t / _split * _covered : _covered + (1 - _covered) * Curves.easeOut.transform((t - _split) / (1 - _split));
 }

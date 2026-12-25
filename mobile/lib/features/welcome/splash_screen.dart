@@ -2,19 +2,27 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_client.dart';
 import '../../core/widgets/widgets.dart';
+import '../../state/auth_session.dart';
+import '../../state/session.dart';
+import '../home/home_api.dart';
+import '../home/home_state.dart';
+import '../plan/plan_state.dart';
 
-/// Launch screen: droplet icon, wordmark and a loading bar, then Welcome.
-class SplashScreen extends StatefulWidget {
+/// Launch screen: droplet icon, wordmark and a loading bar, then Home for a
+/// signed-in learner, the forecast for a guest with a plan, or Welcome.
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
+class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
   late final AnimationController _rings = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat();
   late final AnimationController _load = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300))..repeat();
   late final AnimationController _float = AnimationController(vsync: this, duration: const Duration(milliseconds: 1700))
@@ -22,9 +30,13 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   late final AnimationController _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 650))..forward();
   Timer? _timer;
 
+  late final Future<String> _start;
+
   @override
   void initState() {
     super.initState();
+    // Later than this frame: providers can't change while widgets build.
+    _start = Future.microtask(_findStart);
     _timer = Timer(const Duration(milliseconds: 2200), _next);
   }
 
@@ -41,9 +53,33 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     }
   }
 
-  void _next() {
+  /// Don't hold a guest on the splash for a slow server.
+  static const _guestWait = Duration(seconds: 6);
+
+  Future<String> _findStart() async {
+    final welcome = Routes.welcomePage(1);
+    final sessions = ref.read(authSessionProvider.notifier);
+    final session = await sessions.restore();
+    if (!mounted || session == null) return welcome;
+    if (!session.isGuest) return Routes.home; // Home loads (and retries) by itself.
+    try {
+      final data = await sessions.run(ref.read(homeApiProvider).load).timeout(_guestWait);
+      final plan = data.plan;
+      if (!mounted || plan == null) return welcome;
+      showLearner(ref.read(onboardingProvider.notifier), ref.read(learnerProvider.notifier), data);
+      ref.read(planBuildProvider.notifier).restore(plan);
+      return Routes.forecast;
+    } on ApiException {
+      return welcome;
+    } on TimeoutException {
+      return welcome;
+    }
+  }
+
+  Future<void> _next() async {
     _timer?.cancel();
-    if (mounted) context.go(Routes.welcomePage(1));
+    final route = await _start;
+    if (mounted) context.go(route);
   }
 
   @override
@@ -73,7 +109,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                 gradient: RadialGradient(
                   center: const Alignment(0, -0.16),
                   radius: 1.1,
-                  colors: const [Color(0xFF125457), AppColors.hero, AppColors.heroDeep],
+                  colors: const [Color(0xFF8466FF), AppColors.hero, AppColors.heroDeep],
                   stops: const [0, 0.45, 1],
                 ),
               ),

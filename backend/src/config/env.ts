@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
-import { MODES } from '../utils/levels';
+import { LANGUAGES } from '../utils/languages';
 
 const DEV_SECRET = 'dev-only-secret-change-me-0123456789abcdef';
 
@@ -36,6 +36,8 @@ const schema = z.object({
   RATE_LIMIT_ASSESSMENTS_PER_HOUR: z.coerce.number().int().positive().default(20),
   /** Spoken greetings one client may request per hour (the route is public and may call Gemini). */
   RATE_LIMIT_SORA_VOICE_PER_HOUR: z.coerce.number().int().positive().default(20),
+  /** Messages one learner may have Sora polish per hour (each one calls Gemini). */
+  RATE_LIMIT_POLISH_PER_HOUR: z.coerce.number().int().positive().default(30),
 
   /** Connection hardening (slow clients, floods, overload). */
   REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
@@ -64,25 +66,57 @@ const schema = z.object({
   GOOGLE_CLIENT_IDS: csv,
   APPLE_CLIENT_IDS: csv,
 
-  /** "log" prints codes to the worker log; development only. */
-  SMS_PROVIDER: z.enum(['log']).default('log'),
+  /** Codes go out by SMS whenever an sms.net.bd key is set (see `sms` below); in development they are also printed. */
+  SMS_PROVIDER: z.enum(['log', 'smsnetbd']).default('log'),
+  /** sms.net.bd API key, from the panel's API page. */
+  SMS_NET_BD_API_KEY: z.string().default(''),
+  /** Optional approved sender ID; empty uses the account's default sender. */
+  SMS_NET_BD_SENDER_ID: z.string().default(''),
 
-  /** Learning modes open to learners (comma separated). The others are "upcoming". */
-  AVAILABLE_MODES: z
+  /** Learners' own languages open now (comma separated), e.g. "bn". */
+  AVAILABLE_LANGUAGES: z
     .string()
-    .default('professional')
+    .default('bn')
     .transform((s) =>
       s
         .split(',')
         .map((x) => x.trim())
         .filter(Boolean),
     )
-    .pipe(z.array(z.enum(MODES)).min(1)),
+    .pipe(z.array(z.enum(LANGUAGES)).min(1)),
+
+  /** From the Firebase service account key file. Empty turns push off (the inbox still works). */
+  FCM_PROJECT_ID: z.string().default(''),
+  FCM_CLIENT_EMAIL: z.string().default(''),
+  FCM_PRIVATE_KEY: z.string().default(''),
 
   /** Google Gemini. Empty turns off the features that need it. */
   GEMINI_API_KEY: z.string().default(''),
   GEMINI_MODEL: z.string().default('gemini-3.8-flash'),
   GEMINI_TTS_MODEL: z.string().default('gemini-3.8-flash-tts'),
+  /** How long a plan build waits for Gemini before using the fixed rules. */
+  GEMINI_PLAN_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
+  /** Polish and situation packs: the learner is waiting, and requests time out at 15 s. */
+  GEMINI_PRACTICE_TIMEOUT_MS: z.coerce.number().int().positive().default(12_000),
+
+  /** When the worker pre-computes every learner's daily Resources pick (5-field cron). */
+  DAILY_PICKS_CRON: z
+    .string()
+    .trim()
+    .regex(/^\S+(\s+\S+){4}$/, 'Use a 5-field cron, e.g. "0 2 * * *".')
+    .default('0 2 * * *'),
+  /** The time zone for that cron and for what "today" means. */
+  DAILY_PICKS_TZ: z
+    .string()
+    .refine((tz) => {
+      try {
+        new Intl.DateTimeFormat('en', { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'Unknown time zone.')
+    .default('Asia/Dhaka'),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -92,13 +126,35 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+/**
+ * The sms.net.bd key may be saved under any SMS-ish name (SMS_API_KEY,
+ * SMSNETBD_KEY...), so look for one rather than require an exact name.
+ * Only names are logged, never values.
+ */
+const findSms = (named: string, pattern: RegExp) =>
+  process.env[named] ? named : Object.keys(process.env).find((k) => /SMS/i.test(k) && pattern.test(k) && process.env[k]);
+const smsKeyName = findSms('SMS_NET_BD_API_KEY', /(API_?KEY|KEY|TOKEN|SECRET)$/i);
+const smsSenderName = findSms('SMS_NET_BD_SENDER_ID', /SENDER/i);
+export const sms = {
+  /** Which variable holds the key, for the startup log. */
+  keyName: smsKeyName ?? null,
+  apiKey: smsKeyName ? process.env[smsKeyName]! : '',
+  senderId: smsSenderName ? process.env[smsSenderName]! : '',
+  /** Real SMS goes out whenever a key is set; "smsnetbd" without one is a mistake. */
+  real: Boolean(smsKeyName),
+};
+if (env.SMS_PROVIDER === 'smsnetbd' && !sms.real) {
+  console.error('Invalid environment: SMS_PROVIDER "smsnetbd" needs an sms.net.bd API key');
+  process.exit(1);
+}
 export const isProd = env.NODE_ENV === 'production';
 
 if (isProd) {
   const problems: string[] = [];
   if (env.JWT_SECRET === DEV_SECRET) problems.push('JWT_SECRET must be set');
   if (env.OTP_SECRET === DEV_SECRET) problems.push('OTP_SECRET must be set');
-  if (env.SMS_PROVIDER === 'log') problems.push('SMS_PROVIDER "log" prints codes and is for development only');
+  if (!sms.real) problems.push('no sms.net.bd API key: codes would only be printed');
   if (problems.length) {
     console.error(`Refusing to start in production: ${problems.join('; ')}`);
     process.exit(1);

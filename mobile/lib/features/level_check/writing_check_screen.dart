@@ -80,10 +80,7 @@ class _WritingCheckScreenState extends ConsumerState<WritingCheckScreen> {
           child: Text('Your answer', style: AppText.small.copyWith(fontWeight: FontWeight.w900)),
         ),
         DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [BoxShadow(color: AppColors.tint300, offset: const Offset(0, 4))],
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18)),
           child: TextField(
             controller: _text,
             minLines: 8,

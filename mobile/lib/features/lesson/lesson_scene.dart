@@ -23,9 +23,9 @@ const _sceneSvg = '''
 <path d="M140 104c2-4 6-4 6-8M188 104c2-4 6-4 6-8" stroke="#B9AAFF" stroke-width="3" fill="none" stroke-linecap="round"/>
 <rect x="112" y="24" width="72" height="40" rx="14" fill="#fff"/>
 <path d="M124 64l-6 12 18-12z" fill="#fff"/>
-<circle cx="132" cy="44" r="5" fill="#00B3A1"/>
-<circle cx="148" cy="44" r="5" fill="#00B3A1"/>
-<circle cx="164" cy="44" r="5" fill="#00B3A1"/>
+<circle cx="132" cy="44" r="5" fill="#6C4CF1"/>
+<circle cx="148" cy="44" r="5" fill="#6C4CF1"/>
+<circle cx="164" cy="44" r="5" fill="#6C4CF1"/>
 </svg>
 ''';
 

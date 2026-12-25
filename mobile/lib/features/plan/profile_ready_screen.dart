@@ -9,14 +9,6 @@ import '../customise/interests_screen.dart';
 import '../level_check/level_check_state.dart';
 import 'plan_summary.dart';
 
-/// Icon for each mode on the summary.
-const _modeIcon = {
-  LearningMode.everyday: AppIconPaths.chat,
-  LearningMode.academic: AppIconPaths.cap,
-  LearningMode.professional: AppIconPaths.brief,
-  LearningMode.ielts: AppIconPaths.target,
-};
-
 /// Board "ProfileReady" (Summary): everything the plan is built from in one
 /// place: the level with its four skills, then each answer with an icon and
 /// an Edit link. BUILD MY PLAN starts the build.
@@ -36,15 +28,13 @@ class ProfileReadyScreen extends ConsumerWidget {
     void edit(String route) => context.push('$route?edit=1');
 
     return FlowScaffold(
-      top: TopBar(onBack: () => goBackOr(context, Routes.referral)),
+      top: const TopBar(back: false),
       bodyPadding: const EdgeInsets.fromLTRB(AppSpace.screenX, 0, AppSpace.screenX, 24),
       bottom: [ChunkyButton(label: 'Build my plan', onPressed: () => context.go(Routes.building))],
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const Sora(mood: SoraMood.happy, width: 70, height: 94, label: 'Sora smiling'),
-            const SizedBox(width: 12),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -68,11 +58,11 @@ class ProfileReadyScreen extends ConsumerWidget {
           child: Column(
             children: [
               _Row(
-                _modeIcon[o.modeOrDefault]!,
+                AppIconPaths.globe,
                 o.modeOrDefault.color,
-                'Mode',
-                o.modeOrDefault.title,
-                onEdit: () => context.push(Routes.mode),
+                'Your language',
+                o.language.native,
+                onEdit: () => edit(Routes.language),
                 first: true,
               ),
               // TODO(backend): focus comes from the level-check skill breakdown.
@@ -104,7 +94,7 @@ class _LevelCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('YOUR LEVEL', style: AppText.eyebrow.copyWith(letterSpacing: 1.1, color: AppColors.muted)),
+          Text('Your level', style: AppText.eyebrow.copyWith(color: AppColors.muted)),
           const SizedBox(height: 4),
           Semantics(
             label: 'Your level: ${o.levelShort} $name, ${o.scoreOrDefault} percent',
@@ -169,7 +159,7 @@ class _SkillBar extends StatelessWidget {
           const SizedBox(height: 6),
           Container(
             height: 8,
-            decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFE3EEEF)), borderRadius: BorderRadius.circular(4)),
+            decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFEEEAFB)), borderRadius: BorderRadius.circular(4)),
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: (pct ?? 0) / 100,
@@ -203,7 +193,7 @@ class _Row extends StatelessWidget {
       decoration: first
           ? null
           : BoxDecoration(
-              border: Border(top: BorderSide(color: AppColors.soft(const Color(0xFFE8F0F1)), width: 2)),
+              border: Border(top: BorderSide(color: AppColors.soft(const Color(0xFFF1EEF9)), width: 2)),
             ),
       child: Row(
         children: [

@@ -183,7 +183,7 @@ class _PhraseCard extends StatelessWidget {
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFF7FCFC)), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFFAF8FF)), borderRadius: BorderRadius.circular(14)),
                   child: Row(
                     children: [
                       AppIcon(AppIconPaths.translate, size: 20, color: AppColors.primaryInk, strokeWidth: 2.2),

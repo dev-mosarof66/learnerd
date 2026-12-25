@@ -3,9 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_client.dart';
 import '../../core/widgets/widgets.dart';
+import '../../state/auth_session.dart';
 import '../../state/session.dart';
+import 'auth_api.dart';
 import 'flow_layout.dart';
+import 'sign_in_flow.dart';
 
 const _codeLength = 6;
 const _resendAfter = Duration(seconds: 30);
@@ -36,7 +40,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
   }
 
   void _tick() {
-    final left = ((1 - _countdown.value) * _resendAfter.inSeconds).ceil();
+    final left = ((1 - _countdown.value) * _countdown.duration!.inSeconds).ceil();
     if (left != _secondsLeft) setState(() => _secondsLeft = left);
   }
 
@@ -48,26 +52,55 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
     super.dispose();
   }
 
-  void _resend() {
-    // TODO(backend): ask for a new one-time code.
-    _controller.clear();
-    _countdown.forward(from: 0);
-    _focus.requestFocus();
+  bool _busy = false;
+
+  /// "+880 1712 345 678" as the API wants it: "+8801712345678".
+  String get _phone => (ref.read(onboardingProvider).phone ?? '').replaceAll(' ', '');
+
+  Future<void> _resend() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final wait = await ref.read(authApiProvider).startPhone(_phone);
+      if (!mounted) return;
+      _controller.clear();
+      _countdown
+        ..duration = wait
+        ..forward(from: 0);
+      _focus.requestFocus();
+    } on ApiException catch (e) {
+      if (mounted) showApiError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
-  void _verify() {
-    // TODO(backend): verify ${_controller.text} and attach the guest session.
-    context.go(Routes.paywall);
+  Future<void> _verify() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(authSessionProvider.notifier).signInWithPhone(_phone, _controller.text);
+      if (mounted) context.go(afterSignIn);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      showApiError(context, e);
+      if (e.code == 'code_invalid' || e.code == 'code_expired') {
+        _controller.clear();
+        _focus.requestFocus();
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final phone = ref.watch(onboardingProvider).phone ?? '+880 1712 345 678';
+    final phone = ref.watch(onboardingProvider).phone ?? 'your phone';
     final code = _controller.text;
     final complete = code.length == _codeLength;
     return FlowScaffold(
       top: TopBar(onBack: () => goBackOr(context, Routes.phone)),
-      bottom: [ChunkyButton(label: 'Verify', onPressed: complete ? _verify : null)],
+      bottom: [ChunkyButton(label: _busy ? 'Checking…' : 'Verify', onPressed: complete && !_busy ? _verify : null)],
       children: [
         const FlowTitle(line1: 'Enter the', line2: '6-digit code'),
         const SizedBox(height: 6),
@@ -175,7 +208,6 @@ class _CodeBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final filled = digit != null;
     final border = current ? AppColors.primaryEdge : (filled ? AppColors.tint400 : AppColors.border);
-    final edge = current || filled ? AppColors.tint300 : AppColors.border;
     return Container(
       width: 46,
       height: 60,
@@ -183,7 +215,6 @@ class _CodeBox extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: border, width: 2),
-        boxShadow: [BoxShadow(color: edge, offset: const Offset(0, 4))],
       ),
       alignment: Alignment.center,
       child: filled

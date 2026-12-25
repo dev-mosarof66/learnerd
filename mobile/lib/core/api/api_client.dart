@@ -39,6 +39,14 @@ class ApiClient {
   Future<dynamic> post(String path, {Object? body, Map<String, String> headers = const {}}) =>
       _send('POST', path, body: body, headers: headers);
 
+  Future<dynamic> patch(String path, {Object? body, Map<String, String> headers = const {}}) =>
+      _send('PATCH', path, body: body, headers: headers);
+
+  Future<dynamic> put(String path, {Object? body, Map<String, String> headers = const {}}) =>
+      _send('PUT', path, body: body, headers: headers);
+
+  Future<dynamic> delete(String path, {Map<String, String> headers = const {}}) => _send('DELETE', path, headers: headers);
+
   /// An absolute URL for a server path such as `/audio/listening/pr-l-01.mp3` (outside `/api/v1`).
   Uri resolve(String path) {
     final base = Uri.parse(baseUrl);

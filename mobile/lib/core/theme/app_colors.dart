@@ -11,49 +11,55 @@ abstract final class AppColors {
 
   static Color _pick(int light, int darkValue) => Color(dark ? darkValue : light);
 
-  // Brand: aqua #02FAE1. It is very light, so text and icons drawn on it
-  // use [onBrand] (dark), and text drawn in the brand colour on a surface
-  // uses [primaryInk].
-  static const primary = Color(0xFF02FAE1);
-  static Color get primaryEdge => _pick(0xFF00C2AE, 0xFF00A897);
-  static Color get primaryLight => _pick(0xFF6FFFF1, 0xFF6FFFF1);
-  static Color get primaryDeep => _pick(0xFF00E0C9, 0xFF00D4BF);
+  // Brand: violet, a touch brighter in dark for contrast. Text and icons
+  // on it are white ([onBrand]).
+  static Color get primary => _pick(0xFF6C4CF1, 0xFF7B5CFF);
+  static Color get primaryEdge => _pick(0xFF4F35C2, 0xFF5238C9);
+  static Color get primaryLight => _pick(0xFF7B5CFF, 0xFF9479FF);
+  static Color get primaryDeep => _pick(0xFF5B3CE0, 0xFF6A4BEE);
 
-  /// The brand colour for text, icons and outlines on a light or dark surface.
-  static Color get primaryInk => _pick(0xFF00796D, 0xFF3CFBE7);
+  /// The brand colour for text, icons and outlines on a surface.
+  static Color get primaryInk => _pick(0xFF6C4CF1, 0xFF9479FF);
 
-  /// A deep teal for fills that carry white text (avatars, rank badges).
-  static const primaryShade = Color(0xFF00796D);
+  /// A brand fill that carries white text (avatars, rank badges).
+  static const primaryShade = Color(0xFF6C4CF1);
   static const yellow = Color(0xFFFFC23D);
   static const yellowEdge = Color(0xFFE0A21F);
 
-  /// Text and icons on the brand colour: a near-black teal.
-  static const onBrand = Color(0xFF032E2B);
+  /// Text and icons on the brand colour: always white.
+  static const onBrand = Colors.white;
 
-  /// Deep teal hero surfaces (splash, level card, plan card, word of the day)
-  /// that carry white text and aqua accents.
-  static const hero = Color(0xFF0A2C2F);
-  static const heroDeep = Color(0xFF051B1D);
-  static const heroSoft = Color(0xFFA9F3EA);
+  /// Brand hero surfaces (splash, level card, plan card, word of the day)
+  /// that carry white text.
+  static const hero = Color(0xFF6C4CF1);
+  static const heroDeep = Color(0xFF4F35C2);
+  static const heroSoft = Color(0xFFE4DCFF);
+
+  /// Category accents for icon tiles and illustration panels on Home.
+  static const accentViolet = Color(0xFF7B5CFF);
+  static const accentTeal = Color(0xFF14B8A6);
+  static const accentAmber = Color(0xFFFFA62B);
+  static const accentPink = Color(0xFFFF5C8A);
+  static const accentBlue = Color(0xFF3B82F6);
 
   // Text and surfaces
-  static Color get ink => _pick(0xFF13252A, 0xFFEEF8F7);
-  static Color get muted => _pick(0xFF4F6166, 0xFFA8BFC0);
-  static Color get subtle => _pick(0xFF82959A, 0xFF8AA2A4);
-  static Color get faint => _pick(0xFFA1B1B5, 0xFF6A8285);
-  static Color get chevron => _pick(0xFFADBDC1, 0xFF627A7D);
-  static Color get border => _pick(0xFFDFE8EA, 0xFF22393C);
-  static Color get background => _pick(0xFFF3F8F8, 0xFF0A1618);
-  static Color get surface => _pick(0xFFFFFFFF, 0xFF122225);
-  static Color get divider => _pick(0xFFECF2F3, 0xFF1A2E31);
-  static Color get locked => _pick(0xFFE6EDEE, 0xFF1D3134);
+  static Color get ink => _pick(0xFF1F1B3A, 0xFFF3F1FF);
+  static Color get muted => _pick(0xFF5C5878, 0xFFB9B4D6);
+  static Color get subtle => _pick(0xFF8F8AA8, 0xFF9590B4);
+  static Color get faint => _pick(0xFFA6A1BD, 0xFF77729A);
+  static Color get chevron => _pick(0xFFB5B0CC, 0xFF6F6A92);
+  static Color get border => _pick(0xFFE7E4F2, 0xFF312C55);
+  static Color get background => _pick(0xFFF6F3FF, 0xFF121026);
+  static Color get surface => _pick(0xFFFFFFFF, 0xFF1D1A35);
+  static Color get divider => _pick(0xFFF1EFF8, 0xFF28244A);
+  static Color get locked => _pick(0xFFECEAF3, 0xFF2A2746);
 
-  // Brand tints
-  static Color get tint50 => _pick(0xFFE9FEFB, 0xFF0D2829);
-  static Color get tint100 => _pick(0xFFDDFDF9, 0xFF0F2E2F);
-  static Color get tint200 => _pick(0xFFC8FBF5, 0xFF123737);
-  static Color get tint300 => _pick(0xFFA6F7EE, 0xFF174645);
-  static Color get tint400 => _pick(0xFF7DF2E5, 0xFF1D5A57);
+  // Violet tints
+  static Color get tint50 => _pick(0xFFF1EDFF, 0xFF221C45);
+  static Color get tint100 => _pick(0xFFEDE8FF, 0xFF261F4D);
+  static Color get tint200 => _pick(0xFFE4DEFF, 0xFF2D2559);
+  static Color get tint300 => _pick(0xFFD9D1FF, 0xFF392E6E);
+  static Color get tint400 => _pick(0xFFC9BDFF, 0xFF483B8E);
 
   // Feedback
   static Color get green => _pick(0xFF22A06B, 0xFF2DB57B);
@@ -69,12 +75,16 @@ abstract final class AppColors {
   static Color get flame => _pick(0xFFF08C00, 0xFFFF9A1A);
   static Color get amberText => _pick(0xFFB7791F, 0xFFF2B649);
 
-  /// A light background colour from the design, darkened for the dark
-  /// variant: same hue, low lightness. Unchanged in light.
+  /// A light background colour from the design, toned down so tinted
+  /// blocks stay quiet: in light a paler, less saturated version; in dark
+  /// the surface with only a trace of the hue, never a muddy block.
   static Color soft(Color c) {
-    if (!dark) return c;
     final hsl = HSLColor.fromColor(c);
-    return hsl.withSaturation((hsl.saturation * 0.55).clamp(0, 1)).withLightness(0.19).toColor();
+    if (!dark) {
+      return hsl.withSaturation((hsl.saturation * 0.5).clamp(0, 1)).withLightness(hsl.lightness.clamp(0.95, 1)).toColor();
+    }
+    final hue = hsl.withSaturation(hsl.saturation.clamp(0, 0.6)).withLightness(0.5).toColor();
+    return Color.alphaBlend(hue.withValues(alpha: 0.07), surface);
   }
 
   /// A coloured label (chip text, mode name): in dark, lifted to a readable
@@ -93,12 +103,10 @@ abstract final class AppColors {
   }
 }
 
-/// The four learning modes. A learner has one active mode at a time.
+/// LearNerd teaches Professional English only. The mode is still sent to the
+/// server, so it stays a type rather than a bare string.
 enum LearningMode {
-  everyday('Everyday', 'Everyday English', 'Chat, travel, shopping and daily life', Color(0xFFE8590C), Color(0xFFFFF0E6)),
-  academic('Academic', 'Academic English', 'Lectures, essays and university reading', Color(0xFF2563EB), Color(0xFFE8EFFE)),
-  professional('Professional', 'Professional English', 'Emails, meetings and interviews', Color(0xFF0F8C7E), Color(0xFFE3F5F2)),
-  ielts('IELTS', 'IELTS', 'Band-focused practice, all four sections', Color(0xFFD6336C), Color(0xFFFDE8EF));
+  professional('Professional', 'Professional English', 'Emails, meetings and interviews', Color(0xFF0F8C7E), Color(0xFFE3F5F2));
 
   const LearningMode(this.short, this.title, this.blurb, this.color, this._tint);
 
@@ -108,14 +116,8 @@ enum LearningMode {
   final Color color;
   final Color _tint;
 
-  /// Modes open to learners now. The rest show as "Upcoming" and can't be picked.
-  bool get available => this == professional;
-
-  /// The mode new learners start in.
+  /// The only mode.
   static const LearningMode launch = professional;
-
-  /// Available modes first, keeping the declared order within each group.
-  static List<LearningMode> get ordered => [...values.where((m) => m.available), ...values.where((m) => !m.available)];
 
   /// Pale mode background; in dark, the mode colour washed over the surface.
   Color get tint => AppColors.dark ? Color.alphaBlend(color.withValues(alpha: 0.2), AppColors.surface) : _tint;

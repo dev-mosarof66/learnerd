@@ -77,14 +77,14 @@ export async function withBackoff<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** Trims leading silence (the tail is cleaned in cleanSpeech), optionally slows, normalises loudness and writes mono MP3. */
-export function encodeMp3(speech: Speech, file: string, tempo = 1) {
+export function encodeMp3(speech: Speech, file: string, tempo = 1, loudnorm = true) {
   const wav = join(tmpdir(), `learnerd-${process.pid}-${Math.random().toString(36).slice(2)}.wav`);
   writeFileSync(wav, toWav(speech));
   try {
     const filters = [
       'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05',
       ...(tempo !== 1 ? [`atempo=${tempo}`] : []),
-      'loudnorm=I=-16:TP=-1.5:LRA=11',
+      ...(loudnorm ? ['loudnorm=I=-16:TP=-1.5:LRA=11'] : []),
     ];
     execFileSync('ffmpeg', [
       '-y',

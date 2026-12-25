@@ -112,7 +112,7 @@ class QuestionHeader extends StatelessWidget {
     children: [
       Text(
         'STEP ${DemoLesson.questionStep} OF ${DemoLesson.steps} · ${DemoLesson.questionSkill}',
-        style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1),
+        style: AppText.eyebrow.copyWith(fontSize: 13),
       ),
       const SizedBox(height: 6),
       Semantics(header: true, child: Text('Fill in the blank', style: AppText.h1)),
@@ -122,7 +122,7 @@ class QuestionHeader extends StatelessWidget {
 
 /// The sentence with its blank. [fill] shows a word in the blank in [color].
 class SentenceCard extends StatelessWidget {
-  const SentenceCard({super.key, this.fill, this.color = const Color(0xFFBFD6D8)});
+  const SentenceCard({super.key, this.fill, this.color = const Color(0xFFC9C2E8)});
 
   final String? fill;
   final Color color;
@@ -216,8 +216,7 @@ class OptionTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: bd, width: 2),
-            boxShadow: [BoxShadow(color: edge, offset: const Offset(0, 4))],
+            border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
           ),
           child: Row(
             children: [
@@ -292,7 +291,7 @@ class _ColorChunkyButtonState extends State<ColorChunkyButton> {
               borderRadius: BorderRadius.circular(AppSpace.radiusButton),
               boxShadow: _down ? const [] : [BoxShadow(color: widget.edge, offset: const Offset(0, 4))],
             ),
-            child: Text(widget.label.toUpperCase(), style: AppText.button.copyWith(color: widget.foreground)),
+            child: Text(widget.label, style: AppText.button.copyWith(color: widget.foreground)),
           ),
         ),
       ),

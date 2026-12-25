@@ -1,10 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_client.dart';
+import '../../core/services/reminders.dart';
 import '../../core/widgets/widgets.dart';
+import '../../state/auth_session.dart';
 import '../../state/session.dart';
 import '../auth/flow_layout.dart';
+import '../auth/sign_in_flow.dart';
+import '../home/home_api.dart';
+import '../notifications/notifications_state.dart';
 import '../plan/plan_summary.dart';
 import 'choice_widgets.dart';
 
@@ -42,21 +50,74 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
     if (t != null) setState(() => _time = t);
   }
 
-  void _next(TimeOfDay? t) {
-    ref.read(onboardingProvider.notifier).setReminder(t);
-    // TODO(notifications): ask for notification permission and schedule the daily reminder.
+  bool _saving = false;
+
+  /// Schedules (or cancels) the daily notification, then moves on. If the
+  /// learner says no to notifications, reminders stay off and they're told
+  /// where to turn them on.
+  Future<void> _next(TimeOfDay? t) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    final reminders = ref.read(remindersProvider);
+    final o = ref.read(onboardingProvider);
+    var saved = t;
+    try {
+      if (t == null) {
+        await reminders.disable();
+      } else {
+        final result = await reminders.enable(t, title: _title(o.displayName, o.minutesPerDay), body: _body);
+        if (result == ReminderResult.denied) {
+          saved = null;
+          if (mounted) _showDenied(reminders);
+        }
+      }
+    } catch (_) {
+      // A reminder that can't be scheduled must not block onboarding.
+      saved = null;
+    }
+    // During onboarding the reminder is saved with the plan instead.
+    if (mounted && ref.read(accountIdProvider) != null && isEditing(context)) {
+      final api = ref.read(homeApiProvider);
+      try {
+        await ref.read(authSessionProvider.notifier).run((s) => api.saveReminder(s, saved));
+        // The server may be the one sending it: drop the phone's copy again.
+        if (saved != null) unawaited(ref.read(pushSyncProvider.notifier).sync());
+      } on ApiException catch (e) {
+        if (mounted) showApiError(context, e);
+      }
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    ref.read(onboardingProvider.notifier).setReminder(saved);
     isEditing(context) ? context.pop() : context.push(Routes.referral);
+  }
+
+  void _showDenied(Reminders reminders) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Notifications are off for LearNerd, so Sora can\'t remind you. You can turn them on in Settings.'),
+        action: SnackBarAction(label: 'Settings', onPressed: reminders.openSettings),
+        duration: const Duration(seconds: 6),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final o = ref.watch(onboardingProvider);
+    final editing = isEditing(context);
     return FlowScaffold(
-      top: TopBar(onBack: () => goBackOr(context, Routes.schedule), progress: 0.75, trailing: const StepCount(3)),
+      top: editing
+          ? const TopBar(title: 'Daily reminder')
+          : TopBar(onBack: () => goBackOr(context, Routes.schedule), progress: 0.75, trailing: const StepCount(3)),
       bottom: [
-        ChunkyButton(label: 'Turn on reminders', onPressed: () => _next(_time)),
+        ChunkyButton(
+          label: editing ? 'Save reminder' : 'Turn on reminders',
+          icon: editing ? AppIcon(AppIconPaths.bellCheck, size: 22, color: AppColors.onBrand, strokeWidth: 2.2) : null,
+          onPressed: _saving ? null : () => _next(_time),
+        ),
         const SizedBox(height: 4),
-        FlowTextLink('Not now', expand: true, onPressed: () => _next(null)),
+        FlowTextLink(editing ? 'Turn off reminders' : 'Not now', expand: true, onPressed: _saving ? null : () => _next(null)),
       ],
       children: [
         const FlowTitle(line1: 'When should Sora', line2: 'remind you?', sub: "Pick the time you're most likely to practise."),
@@ -135,6 +196,10 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
   }
 }
 
+/// The reminder's words: the preview shows exactly what will arrive.
+String _title(String name, int minutes) => '$name, your $minutes-minute lesson is ready';
+const _body = 'Keep your streak going. Sora saved you a spot.';
+
 class _NotificationPreview extends StatelessWidget {
   const _NotificationPreview({required this.name, required this.minutes, required this.time});
 
@@ -154,7 +219,7 @@ class _NotificationPreview extends StatelessWidget {
           color: AppColors.surface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.border, width: 2),
-          boxShadow: const [BoxShadow(color: Color(0x1F00A897), offset: Offset(0, 10), blurRadius: 24)],
+          boxShadow: const [BoxShadow(color: Color(0x1F4F35C2), offset: Offset(0, 10), blurRadius: 24)],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,15 +241,9 @@ class _NotificationPreview extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    '$name, your $minutes-minute lesson is ready',
-                    style: AppText.body.copyWith(fontWeight: FontWeight.w900, height: 1.35),
-                  ),
+                  Text(_title(name, minutes), style: AppText.body.copyWith(fontWeight: FontWeight.w900, height: 1.35)),
                   const SizedBox(height: 2),
-                  Text(
-                    'Keep your streak going. Sora saved you a spot.',
-                    style: AppText.small.copyWith(fontWeight: FontWeight.w600, height: 1.4),
-                  ),
+                  Text(_body, style: AppText.small.copyWith(fontWeight: FontWeight.w600, height: 1.4)),
                 ],
               ),
             ),

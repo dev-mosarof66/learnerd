@@ -27,16 +27,8 @@ const _levelNames = {
 /// CEFR bands as used by [levelLabel]: (label, low, high).
 const _bands = [('A1', 0, 20), ('A2', 20, 40), ('B1', 40, 60), ('B2', 60, 75), ('C1', 75, 90), ('C2', 90, 101)];
 
-/// Darker text colour for each mode's tag (readable on the mode tint).
-const _modeInk = {
-  LearningMode.everyday: Color(0xFFC2410C),
-  LearningMode.academic: Color(0xFF1D4FC4),
-  LearningMode.professional: Color(0xFF0B6B60),
-  LearningMode.ielts: Color(0xFFB02A5B),
-};
-
-/// Rough offsets between modes, for previews only (the server sends the real estimates).
-const _modeOffset = {LearningMode.everyday: 6, LearningMode.academic: -10, LearningMode.professional: 0, LearningMode.ielts: 0};
+/// Darker text for the mode tag, readable on the mode tint.
+const _modeInk = Color(0xFF0B6B60);
 
 /// The level-check result. Opens on Sora's drumroll, then reveals the
 /// level with confetti, Sora cheering and the Explorer badge for finishing.
@@ -90,10 +82,6 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
   void _announce() {
     final o = ref.read(onboardingProvider);
     final label = _label(o.mode ?? LearningMode.professional);
-    if (label.startsWith('Band')) {
-      _talk(_announcement());
-      return;
-    }
     final level = _talk("You're $label, ${_levelNames[label]}!");
     if (level == Duration.zero) return;
     _later(level.inMilliseconds + 150, () async {
@@ -125,15 +113,6 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
     return d;
   }
 
-  /// "You're B1, Intermediate! Great work, Rafi."
-  String _announcement() {
-    final o = ref.read(onboardingProvider);
-    final label = _label(o.mode ?? LearningMode.professional);
-    final name = o.name.isEmpty ? '' : ', ${o.name}';
-    final level = label.startsWith('Band') ? 'at $label' : '$label, ${_levelNames[label]}';
-    return "You're $level! Great work$name.";
-  }
-
   @override
   void dispose() {
     for (final t in _timers) {
@@ -152,38 +131,23 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
     final label = _label(mode);
     final name = o.name.isEmpty ? 'Sam' : o.name;
 
-    final isIelts = mode == LearningMode.ielts;
-    final double bar;
-    final String progressText;
-    final String big;
-    final String levelName;
-    if (isIelts) {
-      big = label.replaceFirst('Band ', '');
-      levelName = 'IELTS band';
-      bar = score / 100;
-      final next = (double.parse(big) + 0.5).clamp(3.5, 9.0);
-      progressText = 'On your way to Band ${next.toStringAsFixed(1)}';
-    } else {
-      big = label;
-      levelName = _levelNames[label] ?? '';
-      final b = _bands.firstWhere((b) => b.$1 == label);
-      bar = ((score - b.$2) / (b.$3 - b.$2)).clamp(0.0, 1.0);
-      final idx = _bands.indexOf(b);
-      progressText = idx == _bands.length - 1
-          ? 'You are at the top level. Keep it sharp!'
-          : '${(bar * 100).round()}% of the way through $label, on your way to ${_bands[idx + 1].$1}';
-    }
+    final big = label;
+    final levelName = _levelNames[label] ?? '';
+    final b = _bands.firstWhere((b) => b.$1 == label);
+    final bar = ((score - b.$2) / (b.$3 - b.$2)).clamp(0.0, 1.0);
+    final idx = _bands.indexOf(b);
+    final progressText = idx == _bands.length - 1
+        ? 'You are at the top level. Keep it sharp!'
+        : '${(bar * 100).round()}% of the way through $label, on your way to ${_bands[idx + 1].$1}';
 
     final sections = sectionScores(check);
-
-    String short(LearningMode m, String l) => m == LearningMode.ielts ? '~${l.replaceFirst('Band ', '')}' : l;
-    final estimates = check.result?.estimates;
-    final others = estimates != null
-        ? [for (final e in estimates) (e.$1, short(e.$1, e.$3))]
-        : LearningMode.values.where((m) => m != mode).map((m) {
-            final est = (score + _modeOffset[m]! - _modeOffset[mode]!).clamp(0, 100);
-            return (m, short(m, levelLabel(m, est)));
-          }).toList();
+    final scored = [
+      for (final s in sections)
+        if (s.$2 != null) s,
+    ]..sort((a, b) => b.$2!.compareTo(a.$2!));
+    final insight = scored.length >= 2 && scored.first.$2! - scored.last.$2! >= 5
+        ? '${scored.first.$1} is your strongest skill. ${scored.last.$1} needs the most work.'
+        : 'Your skills are evenly matched, so your plan covers all four.';
 
     if (!_revealed) {
       return PopScope(
@@ -218,16 +182,16 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Text(
-                        'LEVEL CHECK COMPLETE',
-                        textAlign: TextAlign.center,
-                        style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2),
-                      ),
-                      const SizedBox(height: 10),
                       Semantics(
                         header: true,
-                        child: Text('Great work, $name!', textAlign: TextAlign.center, style: AppText.display.copyWith(fontSize: 28)),
+                        child: Text(
+                          name.isEmpty ? "You're $big in ${mode.title}" : "$name, you're $big in ${mode.title}",
+                          textAlign: TextAlign.center,
+                          style: AppText.display.copyWith(fontSize: 26),
+                        ),
                       ),
+                      const SizedBox(height: 6),
+                      Text(insight, textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 15)),
                       const SizedBox(height: 18),
                       AppCard(
                         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -241,10 +205,7 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(color: mode.tint, borderRadius: BorderRadius.circular(8)),
-                                    child: Text(
-                                      mode.title.toUpperCase(),
-                                      style: AppText.eyebrow.copyWith(letterSpacing: 1, color: AppColors.readable(_modeInk[mode]!)),
-                                    ),
+                                    child: Text(mode.title, style: AppText.eyebrow.copyWith(color: AppColors.readable(_modeInk))),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -296,42 +257,6 @@ class _LevelResultScreenState extends ConsumerState<LevelResultScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: Text(
-                          'ESTIMATED LEVEL IN UPCOMING MODES',
-                          style: AppText.eyebrow.copyWith(letterSpacing: 1, color: AppColors.muted),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          for (var i = 0; i < others.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 8),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                                decoration: BoxDecoration(color: others[i].$1.tint, borderRadius: BorderRadius.circular(14)),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      others[i].$1.short,
-                                      style: AppText.small.copyWith(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.readable(_modeInk[others[i].$1]!),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(others[i].$2, style: AppText.body.copyWith(fontSize: 16, fontWeight: FontWeight.w900)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
                     ],
                   ),
                 ),
@@ -370,7 +295,7 @@ class _GradientBar extends StatelessWidget {
     value: '${(value * 100).round()}%',
     child: Container(
       height: height,
-      decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFE3EEEF)), borderRadius: BorderRadius.circular(height / 2)),
+      decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFEEEAFB)), borderRadius: BorderRadius.circular(height / 2)),
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(
         widthFactor: value.clamp(0.0, 1.0),
@@ -591,7 +516,7 @@ class _DrumrollState extends State<_Drumroll> with SingleTickerProviderStateMixi
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text('LEVEL CHECK COMPLETE', textAlign: TextAlign.center, style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2)),
+        Text('Level check complete', textAlign: TextAlign.center, style: AppText.eyebrow.copyWith(fontSize: 13)),
         const SizedBox(height: 24),
         TalkingSora(mood: SoraMood.clap, talking: widget.talking, width: 150, height: 196, label: 'Sora drumming'),
         const SizedBox(height: 24),

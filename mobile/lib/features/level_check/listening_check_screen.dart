@@ -167,7 +167,7 @@ class _ListeningCheckScreenState extends ConsumerState<ListeningCheckScreen> wit
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: canPlay ? AppColors.primaryEdge : AppColors.soft(const Color(0xFFD6E0E2)),
+                              color: canPlay ? AppColors.primaryEdge : AppColors.soft(const Color(0xFFD9D6E4)),
                               offset: const Offset(0, 4),
                             ),
                           ],
@@ -236,7 +236,7 @@ class _ListeningCheckScreenState extends ConsumerState<ListeningCheckScreen> wit
                   onPressed: _playsLeft > 0 && !playing ? () => _play(slow: true) : null,
                   icon: AppIcon(AppIconPaths.turtle, size: 18, color: AppColors.primaryInk, strokeWidth: 2.4),
                   label: Text(
-                    'PLAY SLOWER',
+                    'Play slower',
                     style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                   ),
                   style: OutlinedButton.styleFrom(

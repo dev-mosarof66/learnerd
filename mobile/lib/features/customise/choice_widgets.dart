@@ -49,7 +49,6 @@ class TogglePill extends StatelessWidget {
             color: selected ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: selected ? AppColors.primaryEdge : AppColors.border, width: 2),
-            boxShadow: [BoxShadow(color: selected ? AppColors.primaryEdge : AppColors.border, offset: const Offset(0, 3))],
           ),
           // Container.alignment would make a pill with no fixed width fill
           // the row; Align with widthFactor 1 centres the label and still
@@ -117,8 +116,7 @@ class ChoiceTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? selectedTileBg : AppColors.surface,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: bd, width: 2),
-            boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
+            border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
           ),
           child: child,
         ),

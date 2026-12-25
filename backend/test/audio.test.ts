@@ -6,7 +6,9 @@ import { createApp } from '../src/app';
 import { createHttpServer } from '../src/http-server';
 import { listeningAudioUrl } from '../src/services/audio.service';
 import { greetingText } from '../src/services/sora-voice.service';
-import { availableMode } from '../src/validators/common';
+import { availableLanguage, availableMode } from '../src/validators/common';
+import { profilePatch } from '../src/validators/profile.validator';
+import { guestBody } from '../src/validators/auth.validator';
 
 let server: Server;
 let base: string;
@@ -72,9 +74,19 @@ describe('Sora greeting kinds', () => {
   });
 });
 
-describe('available modes', () => {
-  it('opens Professional and keeps the rest upcoming', () => {
+describe('modes and languages', () => {
+  it('has only Professional', () => {
     expect(availableMode.safeParse('professional').success).toBe(true);
     for (const m of ['everyday', 'academic', 'ielts']) expect(availableMode.safeParse(m).success).toBe(false);
+  });
+
+  it('opens Bangla only by default', () => {
+    expect(availableLanguage.safeParse('bn').success).toBe(true);
+    expect(availableLanguage.safeParse('en').success).toBe(false);
+    expect(availableLanguage.safeParse('hi').success).toBe(false);
+    expect(profilePatch.safeParse({ explanationLanguage: 'bn' }).success).toBe(true);
+    expect(profilePatch.safeParse({ explanationLanguage: 'en' }).success).toBe(false);
+    expect(guestBody.safeParse({ explanationLanguage: 'bn' }).success).toBe(true);
+    expect(guestBody.safeParse({ explanationLanguage: 'xx' }).success).toBe(false);
   });
 });

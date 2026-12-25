@@ -89,8 +89,8 @@ describe('result', () => {
   });
 
   it('gives an honest range', () => {
-    expect(levelRange('everyday', 58)).toEqual({ low: 'B1', high: 'B2' });
-    expect(levelRange('everyday', 45)).toEqual({ low: 'A2', high: 'B1' });
-    expect(levelRange('everyday', 50)).toEqual({ low: 'B1', high: 'B1' });
+    expect(levelRange('professional', 58)).toEqual({ low: 'B1', high: 'B2' });
+    expect(levelRange('professional', 45)).toEqual({ low: 'A2', high: 'B1' });
+    expect(levelRange('professional', 50)).toEqual({ low: 'B1', high: 'B1' });
   });
 });

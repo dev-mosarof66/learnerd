@@ -11,7 +11,7 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { SORA_VOICE } from '../src/services/sora-voice.service';
-import { synthesize } from '../src/services/tts.service';
+import { levelSpeech, synthesize } from '../src/services/tts.service';
 import { durationOf, encodeMp3, transcribe, withBackoff } from './lib/clip-tools';
 
 const DIGITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
@@ -50,7 +50,8 @@ async function main() {
     let done = false;
     for (let attempt = 1; attempt <= ATTEMPTS && !done; attempt++) {
       const speech = await withBackoff(() => synthesize({ text, ...SORA_VOICE }));
-      encodeMp3(speech, file);
+      // Levelled the same way as the live greetings, so bundled and live lines sound alike.
+      encodeMp3(levelSpeech(speech), file, 1, false);
       const heard = await withBackoff(() => transcribe(readFileSync(file)));
       const { match, ratio } = compareLetters(text, heard);
       if (match >= 0.9 && ratio <= 1.2) {

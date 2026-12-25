@@ -5,8 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/widgets.dart';
+import '../../state/auth_session.dart';
 import '../../state/session.dart';
 import '../auth/flow_layout.dart';
+import '../home/home_state.dart';
+import 'plan_state.dart';
 import 'plan_summary.dart';
 
 /// Weeks shown on the forecast.
@@ -16,7 +19,7 @@ const forecastWeeks = 12;
 /// learner sticks to their schedule. A heuristic for motivation, not a
 /// prediction: gains grow with practice time (square root, so doubling
 /// the time doesn't double the gain) and slow down near the top.
-// TODO(backend): replace with the engine's forecast from real progress data.
+// The server sends the same forecast with a built plan; this is the fallback.
 List<double> forecastScores({required int start, required int daysPerWeek, required int minutesPerDay}) {
   final weeklyMinutes = daysPerWeek * minutesPerDay;
   final pace = 3.0 * math.sqrt(weeklyMinutes / 75);
@@ -39,42 +42,33 @@ int? levelUpWeek(List<double> scores, String Function(double) level) {
   return null;
 }
 
-/// Three outcomes for each mode: (before, highlighted, after, detail).
-const forecastBenefits = <LearningMode, List<(String, String, String, String)>>{
-  LearningMode.everyday: [
-    ('You\'ll ', 'chat', ' with more confidence', 'Small talk, shops and travel without freezing up'),
-    ('Films and shows get ', 'easier', '', 'Catch more of what people say, at full speed'),
-    ('You\'ll ', 'think', ' in English', 'Less translating in your head, faster replies'),
-  ],
-  LearningMode.academic: [
-    ('Your ', 'essays', ' get clearer', 'Stronger structure, linking and academic words'),
-    ('Lectures take less ', 'effort', '', 'Follow the argument and take better notes'),
-    ('You\'ll ', 'speak up', ' in seminars', 'Share your ideas without second-guessing'),
-  ],
-  LearningMode.professional: [
-    ('You\'ll ', 'speak up', ' in meetings', 'Share ideas clearly, even when it\'s fast'),
-    ('Your ', 'emails', ' get replies', 'Polite, clear and to the point'),
-    ('Interviews without the ', 'nerves', '', 'Answer common questions with confidence'),
-  ],
-  LearningMode.ielts: [
-    ('Build towards your ', 'target band', '', 'Practice matched to all four sections'),
-    ('Know what ', 'examiners', ' look for', 'Feedback on the criteria that score points'),
-    ('Walk in on test day ', 'ready', '', 'Timed practice so nothing is a surprise'),
-  ],
-};
+/// Three outcomes of the plan: (before, highlighted, after, detail).
+const forecastBenefits = <(String, String, String, String)>[
+  ('You\'ll ', 'speak up', ' in meetings', 'Share ideas clearly, even when it\'s fast'),
+  ('Your ', 'emails', ' get replies', 'Polite, clear and to the point'),
+  ('Interviews without the ', 'nerves', '', 'Answer common questions with confidence'),
+];
 
 /// Board "Forecast": after the plan is built, where the learner could be in
 /// 12 weeks with practice, next to where they'd be without it, plus three
-/// outcomes for their mode. SAVE MY PLAN leads to sign-in.
+/// outcomes. "Save my plan" leads to sign-in, or straight to Home when already signed in.
 class ForecastScreen extends ConsumerWidget {
   const ForecastScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final o = ref.watch(onboardingProvider);
+    final signedIn = ref.watch(accountIdProvider) != null;
     final mode = o.modeOrDefault;
-    final scores = forecastScores(start: o.scoreOrDefault, daysPerWeek: o.daysPerWeek, minutesPerDay: o.minutesPerDay);
-    final idle = idleScores(o.scoreOrDefault);
+    final plan = builtPlan(ref.watch(planBuildProvider));
+    // The server's forecast when the plan was built there.
+    final served = plan?.forecast;
+    final fromServer =
+        served != null && served.withPractice.length == forecastWeeks + 1 && served.withoutPractice.length == forecastWeeks + 1;
+    final scores = fromServer
+        ? served.withPractice
+        : forecastScores(start: o.scoreOrDefault, daysPerWeek: o.daysPerWeek, minutesPerDay: o.minutesPerDay);
+    final idle = fromServer ? served.withoutPractice : idleScores(o.scoreOrDefault);
     String level(double s) => levelLabel(mode, s.round());
     final now = level(scores.first);
     final then = level(scores.last);
@@ -84,16 +78,19 @@ class ForecastScreen extends ConsumerWidget {
       bodyPadding: const EdgeInsets.fromLTRB(AppSpace.screenX, 8, AppSpace.screenX, 24),
       bottom: [
         ChunkyButton(
-          label: 'Save my plan',
+          label: signedIn ? 'Start my plan' : 'Save my plan',
           onPressed: () {
+            if (signedIn) {
+              ref.invalidate(homeProvider);
+              context.go(Routes.home);
+              return;
+            }
             ref.read(onboardingProvider.notifier).markPlanBuilt();
             context.push(Routes.signIn);
           },
         ),
       ],
       children: [
-        Text('YOUR PLAN IS READY', textAlign: TextAlign.center, style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2)),
-        const SizedBox(height: 6),
         Semantics(
           header: true,
           child: Text('Give yourself 12 weeks', textAlign: TextAlign.center, style: AppText.h1.copyWith(fontSize: 28)),
@@ -132,8 +129,9 @@ class ForecastScreen extends ConsumerWidget {
             ),
           ),
         ),
+        if (plan?.summary case final note?) ...[const SizedBox(height: 14), _SoraNote(title: plan!.title, note: note)],
         const SizedBox(height: 14),
-        for (final b in forecastBenefits[mode]!) ...[_Benefit(b), const SizedBox(height: 10)],
+        for (final b in forecastBenefits) ...[_Benefit(b), const SizedBox(height: 10)],
         const SizedBox(height: 4),
         Text(
           'An estimate if you follow your plan. Sora checks your real progress every week and adjusts.',
@@ -143,6 +141,36 @@ class ForecastScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Sora's note on what week 1 works on, written with the plan.
+class _SoraNote extends StatelessWidget {
+  const _SoraNote({required this.title, required this.note});
+
+  final String title;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Sora(mood: SoraMood.happy, width: 40, height: 58, label: 'Sora'),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Week 1: $title', style: AppText.eyebrow.copyWith(color: AppColors.primaryInk)),
+              const SizedBox(height: 4),
+              Text(note, style: AppText.body.copyWith(fontSize: 15, height: 1.35)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// One outcome: a green tick, a title with one highlighted word, a detail line.

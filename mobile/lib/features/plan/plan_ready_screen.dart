@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/session.dart';
 import '../auth/flow_layout.dart';
+import 'plan_state.dart';
 import 'plan_summary.dart';
 
 const _mic = AppIconPaths.mic;
@@ -19,7 +20,8 @@ class PlanReadyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final o = ref.watch(onboardingProvider);
-    final items = weekOnePlan(o);
+    final plan = builtPlan(ref.watch(planBuildProvider));
+    final items = plan == null ? weekOnePlan(o) : planItems(plan);
     return FlowScaffold(
       bodyPadding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       bottom: [
@@ -27,7 +29,7 @@ class PlanReadyScreen extends ConsumerWidget {
         ChunkyButton(label: 'Done', onPressed: () => goBackOr(context, Routes.profile)),
       ],
       children: [
-        _PlanHeader(o: o),
+        _PlanHeader(o: o, title: plan?.title ?? 'Foundations'),
         const SizedBox(height: 22),
         const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: FlowLabel('This week')),
         const SizedBox(height: 8),
@@ -66,7 +68,9 @@ class PlanReadyScreen extends ConsumerWidget {
 }
 
 class _PlanHeader extends StatelessWidget {
-  const _PlanHeader({required this.o});
+  const _PlanHeader({required this.o, required this.title});
+
+  final String title;
 
   final OnboardingData o;
 
@@ -85,21 +89,21 @@ class _PlanHeader extends StatelessWidget {
             gradient: LinearGradient(
               begin: const Alignment(-0.5, -0.87),
               end: const Alignment(0.5, 0.87),
-              colors: const [Color(0xFF0F4446), AppColors.hero, AppColors.heroDeep],
+              colors: const [Color(0xFF8466FF), AppColors.hero, AppColors.heroDeep],
               stops: const [0, 0.55, 1],
             ),
-            boxShadow: const [BoxShadow(color: Color(0xFF02100F), offset: Offset(0, 6))],
+            boxShadow: const [BoxShadow(color: Color(0xFF3D2A9E), offset: Offset(0, 6))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('YOUR PLAN IS READY', style: AppText.eyebrow.copyWith(letterSpacing: 1.2, color: const Color(0xFFFFD36B))),
+              Text('Your first week', style: AppText.eyebrow.copyWith(color: const Color(0xFFFFD36B))),
               const SizedBox(height: 4),
               Padding(
-                padding: const EdgeInsets.only(right: 96),
+                padding: EdgeInsets.zero,
                 child: Semantics(
                   header: true,
-                  child: Text('Week 1:\nFoundation', style: AppText.h1.copyWith(color: Colors.white, height: 1.15)),
+                  child: Text(title, style: AppText.h1.copyWith(color: Colors.white, height: 1.15)),
                 ),
               ),
               const SizedBox(height: 2),
@@ -119,7 +123,7 @@ class _PlanHeader extends StatelessWidget {
                               style: AppText.small.copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
-                                color: days[i] ? Colors.white : const Color(0xFF5E8F8C),
+                                color: days[i] ? Colors.white : const Color(0xFFB9A8FF),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -136,7 +140,7 @@ class _PlanHeader extends StatelessWidget {
                                 style: AppText.small.copyWith(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w900,
-                                  color: days[i] ? AppColors.ink : const Color(0xFF5E8F8C),
+                                  color: days[i] ? AppColors.ink : const Color(0xFFB9A8FF),
                                 ),
                               ),
                             ),
@@ -148,11 +152,6 @@ class _PlanHeader extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const Positioned(
-          right: 8,
-          top: 0,
-          child: Sora(mood: SoraMood.excited, width: 96, height: 136, label: 'Sora cheering'),
         ),
       ],
     );
@@ -174,7 +173,7 @@ class _PlanRow extends StatelessWidget {
       decoration: first
           ? null
           : BoxDecoration(
-              border: Border(top: BorderSide(color: AppColors.soft(const Color(0xFFE8F0F1)), width: 2)),
+              border: Border(top: BorderSide(color: AppColors.soft(const Color(0xFFF1EEF9)), width: 2)),
             ),
       child: Row(
         children: [
@@ -195,6 +194,10 @@ class _PlanRow extends StatelessWidget {
               children: [
                 Text(item.title, style: AppText.body.copyWith(fontWeight: FontWeight.w900, height: 1.25)),
                 Text(item.detail, style: AppText.small.copyWith(fontSize: 13, height: 1.35)),
+                if (item.note case final note?) ...[
+                  const SizedBox(height: 3),
+                  Text(note, style: AppText.small.copyWith(fontSize: 13, height: 1.35, color: AppColors.ink)),
+                ],
               ],
             ),
           ),

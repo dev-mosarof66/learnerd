@@ -6,21 +6,22 @@ import type { Mode } from '../utils/levels';
 import { plansQueue } from '../config/queues';
 import { getPreferences, requireActiveMode } from './profile.service';
 
-/** The two weakest skills from the latest check in this mode. */
-async function focusFor(userId: string, mode: Mode): Promise<string[]> {
+/** The latest level check in this mode, and its two weakest skills. */
+async function latestCheck(userId: string, mode: Mode): Promise<{ resultId: string | null; focus: string[] }> {
   const r = await db.getRepository(AssessmentResult).findOne({ where: { userId, mode }, order: { createdAt: 'DESC' } });
-  if (!r) return [];
+  if (!r) return { resultId: null, focus: [] };
   const skills: [string, number | null][] = [
     ['Grammar', r.grammar],
     ['Listening', r.listening],
     ['Speaking', r.speaking],
     ['Writing', r.writing],
   ];
-  return skills
+  const focus = skills
     .filter((s): s is [string, number] => s[1] !== null)
     .sort((a, b) => a[1] - b[1])
     .slice(0, 2)
     .map((s) => s[0]);
+  return { resultId: r.id, focus };
 }
 
 /**
@@ -31,13 +32,15 @@ export async function requestPlan(userId: string): Promise<LearningPlan> {
   const mode = await requireActiveMode(userId);
   if (mode.levelScore === null) throw conflict('no_level', 'Take the level check (or choose beginner) before building a plan.');
   const prefs = await getPreferences(userId);
+  const check = await latestCheck(userId, mode.mode);
   const inputs: PlanInputs = {
     mode: mode.mode,
     levelScore: mode.levelScore,
     daysPerWeek: prefs.daysPerWeek,
     minutesPerDay: prefs.minutesPerDay,
     interests: prefs.interests,
-    focus: await focusFor(userId, mode.mode),
+    focus: check.focus,
+    resultId: check.resultId,
   };
 
   const plan = await db.transaction(async (m) => {

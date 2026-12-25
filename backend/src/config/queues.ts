@@ -6,11 +6,16 @@ export const QueueName = {
   plans: 'plans',
   sms: 'sms',
   reminders: 'reminders',
+  push: 'push',
+  dailyPicks: 'daily-picks',
 } as const;
 
 export type PlanJob = { planId: string };
 export type SmsJob = { phone: string; code: string };
 export type ReminderJob = { userId: string };
+export type PushJob = { notificationId: string };
+/** Empty: the job works out the day itself when it runs. */
+export type DailyPicksJob = Record<string, never>;
 
 const defaults = {
   attempts: 3,
@@ -45,6 +50,16 @@ export const smsQueue = lazy(
 );
 
 export const remindersQueue = lazy(() => new Queue<ReminderJob>(QueueName.reminders, { connection: redis, defaultJobOptions: defaults }));
+
+export const pushQueue = lazy(() => new Queue<PushJob>(QueueName.push, { connection: redis, defaultJobOptions: defaults }));
+
+export const dailyPicksQueue = lazy(
+  () =>
+    new Queue<DailyPicksJob>(QueueName.dailyPicks, {
+      connection: redis,
+      defaultJobOptions: { ...defaults, removeOnComplete: { count: 30 } },
+    }),
+);
 
 /** Closes the queues that were opened. */
 export async function closeQueues(): Promise<void> {

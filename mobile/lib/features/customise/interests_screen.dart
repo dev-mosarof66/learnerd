@@ -147,8 +147,7 @@ class _InterestTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? AppColors.tint50 : AppColors.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: bd, width: 2),
-            boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
+            border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
           ),
           child: Stack(
             clipBehavior: Clip.none,
