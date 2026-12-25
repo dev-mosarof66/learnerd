@@ -16,9 +16,18 @@ abstract final class AppIconPaths {
 
   static const learn = 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 21V5 M9 7h6';
   static const bell = 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0';
+  static const trash = 'M4 7h16 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5';
+  static const bellCheck = 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0 M9.4 11.9l1.9 1.9 3.4-3.7';
   static const flame = 'M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z';
   static const chev = 'M9 5l7 7-7 7';
   static const chevDown = 'M6 9l6 6 6-6';
+
+  /// Forward: a chunky arrow in a round badge (welcome "Continue").
+  static const forward = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M7.8 12h7.6 M12.4 8.4 16 12l-3.6 3.6';
+
+  /// Launch: a little rocket with fins and a flame (welcome "Get started").
+  static const launch =
+      'M12 2.8c3.2 1.9 4.9 5.2 4.9 8.9l-1.6 3.4H8.7l-1.6-3.4c0-3.7 1.7-7 4.9-8.9z M12 8.2a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0-3.2z M7.4 12.9 4.6 15.4l.5 2.6 3.2-1.4 M16.6 12.9l2.8 2.5-.5 2.6-3.2-1.4 M10.4 17.6c.2 1.4.8 2.6 1.6 3.6.8-1 1.4-2.2 1.6-3.6';
   static const play = 'M8 5l11 7-11 7z';
   static const chat = 'M4 5h16v11H10l-5 4v-4H4z M8 10h8';
   static const cap = 'M2 9l10-5 10 5-10 5-10-5z M6 11v5c3 2.5 9 2.5 12 0v-5';
@@ -102,6 +111,8 @@ abstract final class AppIconPaths {
   static const quiz = 'M4 5h16v11H10l-5 4v-4H4z M10 8.5a2 2 0 1 1 2.5 2c-.4.1-.5.4-.5.8v.4 M12 13.8h.01';
 
   static const bodies = <String, String>{
+    forward: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z',
+    launch: 'M12 2.8c3.2 1.9 4.9 5.2 4.9 8.9l-1.6 3.4H8.7l-1.6-3.4c0-3.7 1.7-7 4.9-8.9z',
     laptop: 'M5 5h14a1 1 0 0 1 1 1v10H4V6a1 1 0 0 1 1-1z',
     pin: 'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z',
     tv: 'M4 7h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z',
@@ -124,6 +135,7 @@ abstract final class AppIconPaths {
     learn: 'M6 3h13v16H6a2 2 0 0 0-2 2V5a2 2 0 0 1 2-2z',
     book: 'M6 3h13v16H6a2 2 0 0 0-2 2V5a2 2 0 0 1 2-2z',
     bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z',
+    bellCheck: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z',
     flame: flame,
     play: play,
     chat: 'M4 5h16v11H10l-5 4v-4H4z',

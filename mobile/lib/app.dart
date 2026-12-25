@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/starfield.dart';
 import 'state/session.dart';
 
 /// Root widget. The theme follows Settings (Light, Dark or System; System by
@@ -71,7 +72,10 @@ class _LearnerdAppState extends ConsumerState<LearnerdApp> with WidgetsBindingOb
       routerConfig: appRouter,
       // Screens on a fixed dark background (splash, lesson complete) set
       // light icons with their own AnnotatedRegion, which wins over this one.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(value: overlay, child: child!),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlay,
+        child: PageBackdrop(child: child!),
+      ),
     );
   }
 }

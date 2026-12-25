@@ -12,7 +12,7 @@ const _reviewIcon = AppIconPaths.review;
 const _testIcon = AppIconPaths.cup;
 
 final _skillColors = (
-  tense: AppColors.violet,
+  tense: AppColors.primaryShade,
   speak: const Color(0xFFE8590C),
   listen: const Color(0xFF2563EB),
   review: AppColors.amberText,
@@ -51,27 +51,12 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
         child: PhoneFrame(
           child: Column(
             children: [
-              const TopBar(),
+              const TopBar(title: 'Weekly review'),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 4, AppSpace.screenX, 16),
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('WEEKLY REVIEW', style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2)),
-                              const SizedBox(height: 6),
-                              Semantics(header: true, child: Text('Week $week report', style: AppText.h1)),
-                            ],
-                          ),
-                        ),
-                        const Sora(mood: SoraMood.clap, width: 56, height: 72),
-                      ],
-                    ),
+                    Semantics(header: true, child: Text('Week $week report', style: AppText.h2)),
                     const SizedBox(height: 14),
                     const _StatsCard(),
                     const SizedBox(height: 14),
@@ -83,17 +68,17 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                           _CardLabel('HOW WEEK $next WAS BUILT FOR YOU'),
                           const SizedBox(height: 10),
                           _Change(
-                            'MORE',
+                            'More',
                             const Color(0xFFA63F06),
                             AppColors.soft(const Color(0xFFFFF1E6)),
                             'Past tenses. You missed 46% of these questions.',
                           ),
                           const SizedBox(height: 10),
-                          _Change('LESS', const Color(0xFF0F6B3E), AppColors.greenBg, 'Meeting vocabulary. You have mastered it.'),
+                          _Change('Less', const Color(0xFF0F6B3E), AppColors.greenBg, 'Meeting vocabulary. You have mastered it.'),
                           const SizedBox(height: 10),
                           _Change(
                             'NEW',
-                            AppColors.violetEdge,
+                            AppColors.primaryEdge,
                             AppColors.tint50,
                             'Short speaking tasks every other day. Speaking rose to A2+.',
                           ),
@@ -173,7 +158,7 @@ class _StatsCard extends StatelessWidget {
               Text(v, style: AppText.h1.copyWith(fontSize: 22, color: Colors.white)),
               Text(
                 l,
-                style: AppText.small.copyWith(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFFE3DCFF)),
+                style: AppText.small.copyWith(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.heroSoft),
               ),
             ],
           ),
@@ -181,9 +166,9 @@ class _StatsCard extends StatelessWidget {
       ),
     );
     return AppCard(
-      color: AppColors.violet,
-      borderColor: AppColors.violet,
-      edgeColor: AppColors.violetEdge,
+      color: AppColors.hero,
+      borderColor: AppColors.hero,
+      edgeColor: AppColors.heroDeep,
       padding: const EdgeInsets.all(10),
       child: Row(
         children: [
@@ -206,7 +191,7 @@ class _CardLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    child: Text(text, style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 0.6, color: AppColors.muted)),
+    child: Text(text, style: AppText.eyebrow.copyWith(fontSize: 13, color: AppColors.muted)),
   );
 }
 
@@ -277,7 +262,7 @@ class ChoicePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bd = selected ? AppColors.violet : AppColors.border;
+    final bd = selected ? AppColors.primaryEdge : AppColors.border;
     return Semantics(
       button: true,
       selected: selected,
@@ -296,15 +281,14 @@ class ChoicePill extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? AppColors.tint50 : AppColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: bd, width: 2),
-              boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 3))],
+              border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
                 maxLines: 1,
-                style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: selected ? AppColors.violetEdge : AppColors.ink),
+                style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: selected ? AppColors.primaryEdge : AppColors.ink),
               ),
             ),
           ),

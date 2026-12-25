@@ -10,6 +10,7 @@
 //
 // Files go to build/shots/<route>.png. Bangla text shows as boxes here
 // because tests have no system fallback font; it renders on devices.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -20,12 +21,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learnerd/app.dart';
 import 'package:learnerd/core/router/app_router.dart';
+import 'package:learnerd/core/services/reminders.dart';
+import 'package:learnerd/core/services/session_store.dart';
 import 'package:learnerd/core/theme/app_colors.dart';
+import 'package:learnerd/features/auth/auth_api.dart';
+import 'package:learnerd/features/home/home_api.dart';
+import 'package:learnerd/features/notifications/notifications_api.dart';
 import 'package:learnerd/features/level_check/level_check_api.dart';
 import 'package:learnerd/features/level_check/level_check_sora.dart';
 import 'package:learnerd/features/level_check/level_check_state.dart';
+import 'package:learnerd/features/plan/plan_api.dart';
 
+import 'package:learnerd/features/practice/practice_api.dart';
+import 'package:learnerd/features/resources/resources_api.dart';
+
+import '../support/fake_practice_api.dart';
+import '../support/fake_resources_api.dart';
+import '../support/fake_auth.dart';
 import '../support/fake_level_check_api.dart';
+import '../support/fake_notifications.dart';
+import '../support/fake_plan_api.dart';
+import '../support/fake_reminders.dart';
 
 const _shots = String.fromEnvironment('SHOTS');
 
@@ -72,7 +88,34 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: key,
-        child: ProviderScope(overrides: [levelCheckApiProvider.overrideWithValue(_check)], child: const LearnerdApp()),
+        child: ProviderScope(
+          overrides: [
+            levelCheckApiProvider.overrideWithValue(_check),
+            authApiProvider.overrideWithValue(FakeAuthApi()),
+            homeApiProvider.overrideWithValue(FakeHomeApi()),
+            notificationsApiProvider.overrideWithValue(FakeNotificationsApi()),
+            // Signed in, so Home and Path show a plan.
+            sessionStoreProvider.overrideWithValue(FakeSessionStore(jsonEncode(fakeAccount.toStored()))),
+            planApiProvider.overrideWithValue(FakePlanApi()),
+            practiceApiProvider.overrideWithValue(FakePracticeApi()),
+            resourcesApiProvider.overrideWithValue(
+              FakeResourcesApi(
+                mistakeList: [
+                  Mistake(
+                    id: 'm1',
+                    source: 'polish',
+                    before: 'Please do the needful.',
+                    after: 'Could you take care of this, please?',
+                    why: '“Do the needful” sounds old-fashioned to most readers.',
+                    at: DateTime(2026, 12, 24),
+                  ),
+                ],
+              ),
+            ),
+            remindersProvider.overrideWithValue(FakeReminders()),
+          ],
+          child: const LearnerdApp(),
+        ),
       ),
     );
     Directory('build/shots').createSync(recursive: true);
@@ -101,7 +144,7 @@ void main() {
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
         return data!.buffer.asUint8List();
       });
-      final base = route == '/' ? 'root' : route.substring(1).replaceAll('/', '_');
+      final base = route == '/' ? 'root' : route.substring(1).replaceAll(RegExp(r'[/?=]'), '_');
       final name = _size == '390x844' ? base : '${base}_$_size';
       File('build/shots/$name.png').writeAsBytesSync(bytes!);
       // ignore: avoid_print

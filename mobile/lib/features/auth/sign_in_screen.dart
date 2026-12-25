@@ -9,17 +9,10 @@ import '../plan/plan_summary.dart';
 import 'flow_layout.dart';
 
 /// Board "Login": save the plan just built (or, from "Log in", come back
-/// to an existing account) with Google, Apple or a phone number. No email,
-/// no password. Signing in leads to the Plus paywall, then Home.
+/// to an existing account) with a phone number. Google and Apple are upcoming.
+/// No email, no password. Signing in leads to the Plus paywall, then Home.
 class SignInScreen extends ConsumerWidget {
   const SignInScreen({super.key});
-
-  void _continueWithProvider(BuildContext context, String provider) {
-    // TODO(backend): run the $provider SSO flow and attach the guest
-    // session (level check, preferences and plan) to the account.
-    // TODO(billing): skip the paywall for learners who already have Plus.
-    context.go(Routes.paywall);
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,12 +33,12 @@ class SignInScreen extends ConsumerWidget {
                 const TextSpan(text: 'By continuing you agree to our '),
                 TextSpan(
                   text: 'Terms',
-                  style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.violet),
+                  style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                 ),
                 const TextSpan(text: ' and '),
                 TextSpan(
                   text: 'Privacy Policy',
-                  style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.violet),
+                  style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                 ),
                 const TextSpan(text: '.'),
               ],
@@ -81,7 +74,7 @@ class SignInScreen extends ConsumerWidget {
                         ),
                         child: Text(
                           '$level · ${o.scoreOrDefault}%',
-                          style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet, height: 1.2),
+                          style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk, height: 1.2),
                         ),
                       ),
                     ),
@@ -109,13 +102,24 @@ class SignInScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 50),
         _AuthButton(
+          label: 'Continue with phone number',
+          icon: AppIcon(AppIconPaths.phone, size: 22, color: AppColors.primaryInk),
+          background: AppColors.surface,
+          border: AppColors.primaryEdge,
+          edge: AppColors.tint300,
+          foreground: AppColors.primaryInk,
+          onPressed: () => context.push(Routes.phone),
+        ),
+        const SizedBox(height: 14),
+        _AuthButton(
           label: 'Continue with Google',
           icon: SvgPicture.string(_googleSvg, width: 22, height: 22),
           background: AppColors.surface,
           border: AppColors.border,
           edge: AppColors.soft(const Color(0xFFD9D5E8)),
           foreground: AppColors.ink,
-          onPressed: () => _continueWithProvider(context, 'Google'),
+          upcoming: true,
+          onPressed: null,
         ),
         const SizedBox(height: 14),
         _AuthButton(
@@ -125,17 +129,8 @@ class SignInScreen extends ConsumerWidget {
           border: const Color(0xFF111111),
           edge: Colors.black,
           foreground: Colors.white,
-          onPressed: () => _continueWithProvider(context, 'Apple'),
-        ),
-        const SizedBox(height: 14),
-        _AuthButton(
-          label: 'Continue with phone number',
-          icon: AppIcon(AppIconPaths.phone, size: 22, color: AppColors.violet),
-          background: AppColors.surface,
-          border: AppColors.violet,
-          edge: AppColors.tint300,
-          foreground: AppColors.violet,
-          onPressed: () => context.push(Routes.phone),
+          upcoming: true,
+          onPressed: null,
         ),
       ],
     );
@@ -152,6 +147,7 @@ class _AuthButton extends StatefulWidget {
     required this.edge,
     required this.foreground,
     required this.onPressed,
+    this.upcoming = false,
   });
 
   final String label;
@@ -160,7 +156,12 @@ class _AuthButton extends StatefulWidget {
   final Color border;
   final Color edge;
   final Color foreground;
-  final VoidCallback onPressed;
+
+  /// Null disables the button.
+  final VoidCallback? onPressed;
+
+  /// Shown faded with an "Upcoming" tag.
+  final bool upcoming;
 
   @override
   State<_AuthButton> createState() => _AuthButtonState();
@@ -171,18 +172,20 @@ class _AuthButtonState extends State<_AuthButton> {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final enabled = widget.onPressed != null;
+    final button = Semantics(
       button: true,
-      label: widget.label,
+      enabled: enabled,
+      label: widget.upcoming ? '${widget.label}. Upcoming' : widget.label,
       excludeSemantics: true,
       child: GestureDetector(
-        onTapDown: (_) => setState(() => _down = true),
+        onTapDown: enabled ? (_) => setState(() => _down = true) : null,
         onTapCancel: () => setState(() => _down = false),
         onTapUp: (_) => setState(() => _down = false),
         onTap: widget.onPressed,
         child: FocusableActionDetector(
           mouseCursor: SystemMouseCursors.click,
-          actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onPressed())},
+          actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onPressed?.call())},
           child: SizedBox(
             height: 60,
             width: double.infinity,
@@ -193,7 +196,6 @@ class _AuthButtonState extends State<_AuthButton> {
                 color: widget.background,
                 borderRadius: BorderRadius.circular(AppSpace.radiusButton),
                 border: Border.all(color: widget.border, width: 2),
-                boxShadow: _down ? const [] : [BoxShadow(color: widget.edge, offset: const Offset(0, 4))],
               ),
               alignment: Alignment.center,
               child: Row(
@@ -205,9 +207,13 @@ class _AuthButtonState extends State<_AuthButton> {
                     child: Text(
                       widget.label,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.button.copyWith(color: widget.foreground, letterSpacing: 0),
+                      style: AppText.button.copyWith(color: widget.foreground),
                     ),
                   ),
+                  if (widget.upcoming) ...[
+                    const SizedBox(width: 10),
+                    TagChip('Upcoming', color: AppColors.muted, background: AppColors.tint50),
+                  ],
                 ],
               ),
             ),
@@ -215,6 +221,7 @@ class _AuthButtonState extends State<_AuthButton> {
         ),
       ),
     );
+    return widget.upcoming ? Opacity(opacity: 0.55, child: button) : button;
   }
 }
 

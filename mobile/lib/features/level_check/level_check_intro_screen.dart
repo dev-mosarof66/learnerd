@@ -45,7 +45,7 @@ class LevelCheckIntroScreen extends ConsumerWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(child: _Part(_grammarIcon, AppColors.violet, AppColors.tint50, 'Grammar', '8 questions')),
+                            Expanded(child: _Part(_grammarIcon, AppColors.primaryInk, AppColors.tint50, 'Grammar', '8 questions')),
                             const SizedBox(width: 10),
                             Expanded(
                               child: _Part(
@@ -163,7 +163,7 @@ class _Tips extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 6),
         child: Semantics(
           header: true,
-          child: Text('INSTRUCTIONS', style: AppText.eyebrow.copyWith(color: AppColors.muted)),
+          child: Text('Instructions', style: AppText.eyebrow.copyWith(color: AppColors.muted)),
         ),
       ),
       for (final (icon, text) in tips)
@@ -222,7 +222,7 @@ class _StartActionsState extends ConsumerState<_StartActions> {
       children: [
         Row(
           children: [
-            ChunkyBackButton(onPressed: _starting ? () {} : () => context.go(Routes.mode)),
+            ChunkyBackButton(onPressed: _starting ? () {} : () => context.go(Routes.language)),
             const SizedBox(width: 12),
             Expanded(
               child: ChunkyButton(

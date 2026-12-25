@@ -13,7 +13,7 @@ export function requestTimeout(ms: number): RequestHandler {
       res
         .status(503)
         .set('Retry-After', '5')
-        .json({ error: { code: 'timeout', message: 'The server took too long. Try again.' }, meta: { requestId: req.id } });
+        .json({ error: { code: 'timeout', message: 'Something went wrong. Please try again in a moment.' }, meta: { requestId: req.id } });
     }, ms);
     timer.unref();
     const clear = () => clearTimeout(timer);

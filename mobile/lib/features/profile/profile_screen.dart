@@ -3,119 +3,97 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/widgets.dart';
+import '../../state/auth_session.dart';
 import '../../state/session.dart';
+import 'achievements_carousel.dart';
+import 'minutes_chart.dart';
+import 'profile_avatar.dart';
+import 'skills_card.dart';
+import 'streak_week_card.dart';
 
-/// "8:00 PM" for a reminder time, or "Off".
-String formatReminder(TimeOfDay? t) {
-  if (t == null) return 'Off';
-  final h = t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod;
-  return '$h:${t.minute.toString().padLeft(2, '0')} ${t.period == DayPeriod.am ? 'AM' : 'PM'}';
-}
-
-/// Profile tab (design board "Profile").
+/// Profile tab: the learner's progress. Everything they can change is in Settings.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final learner = ref.watch(learnerProvider);
-    final reminder = ref.watch(onboardingProvider.select((o) => o.reminder));
-    final mode = learner.activeMode;
     return SafeArea(
       bottom: false,
       child: PhoneFrame(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 6, AppSpace.screenX, 20),
+        child: Column(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Semantics(header: true, child: Text('Profile', style: AppText.h1)),
+            TabHeader(
+              // The learner's name is in the card below.
+              name: 'Profile',
+              trailing: IconButton(
+                tooltip: 'Settings',
+                onPressed: () => context.push(Routes.settings),
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                IconButton(
-                  tooltip: 'Settings',
-                  onPressed: () => context.push(Routes.settings),
-                  style: IconButton.styleFrom(
-                    minimumSize: const Size(44, 44),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  icon: AppIcon(AppIconPaths.gear, size: 24, color: AppColors.ink, strokeWidth: 2.2),
-                ),
-              ],
+                icon: AppIcon(AppIconPaths.gear, size: 24, color: AppColors.ink, strokeWidth: 2.2),
+              ),
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                _Avatar(initial: learner.name.isEmpty ? '?' : learner.name.characters.first.toUpperCase()),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(learner.name, style: AppText.h1.copyWith(fontSize: 24)),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Level ${learner.levelNumber} · ${learner.xp} XP · joined Dec 2026',
-                        style: AppText.small.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 4),
-                      TagChip('${mode.short} · ${learner.level}', color: mode.color, background: mode.tint),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            AppCard(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(top: 12, bottom: 20),
                 children: [
-                  Expanded(
-                    child: _Stat(value: '${learner.streak}', label: 'Day streak', flame: true),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenX),
+                    child: _ProfileCard(learner: learner, userId: ref.watch(accountIdProvider)),
                   ),
-                  const _StatDivider(),
-                  const Expanded(
-                    child: _Stat(value: '24', label: 'Lessons'),
+                  const SizedBox(height: 22),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenX),
+                    child: AppCard(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _Stat(value: '${learner.streak}', label: 'Day streak', flame: true),
+                          ),
+                          const _StatDivider(),
+                          const Expanded(
+                            child: _Stat(value: '24', label: 'Lessons'),
+                          ),
+                          const _StatDivider(),
+                          const Expanded(
+                            child: _Stat(value: '86%', label: 'Accuracy'),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const _StatDivider(),
-                  const Expanded(
-                    child: _Stat(value: '86%', label: 'Accuracy'),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenX),
+                    child: StreakWeekCard(streak: learner.streak),
+                  ),
+                  const SizedBox(height: 16),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpace.screenX),
+                    child: MinutesCard(),
+                  ),
+                  const SizedBox(height: 16),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpace.screenX),
+                    child: SkillsCard(),
+                  ),
+                  const SizedBox(height: 24),
+                  AchievementsCarousel(streak: learner.streak),
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.screenX),
+                    child: RowGroup(
+                      children: [
+                        ListRow(icon: AppIconPaths.users, label: 'Leagues', value: 'Silver', onTap: () => context.push(Routes.leagues)),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
-            RowGroup(
-              children: [
-                ListRow(
-                  icon: AppIconPaths.plan,
-                  label: 'My learning plan',
-                  value: 'Week ${learner.week}',
-                  onTap: () => context.push(Routes.planReady),
-                ),
-                ListRow(
-                  icon: AppIconPaths.target,
-                  label: 'Learning mode',
-                  value: mode.short,
-                  onTap: () => context.push(Routes.learningMode),
-                ),
-                ListRow(icon: AppIconPaths.trophy, label: 'Achievements', value: '3 / 6', onTap: () => context.push(Routes.achievements)),
-                ListRow(icon: AppIconPaths.users, label: 'Leagues', value: 'Silver', onTap: () => context.push(Routes.leagues)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            RowGroup(
-              children: [
-                ListRow(
-                  icon: AppIconPaths.bell,
-                  label: 'Reminders',
-                  value: formatReminder(reminder),
-                  onTap: () => context.push('${Routes.reminder}?edit=1'),
-                ),
-                ListRow(icon: AppIconPaths.gear, label: 'Settings', onTap: () => context.push(Routes.settings)),
-                // TODO(help): a help & support screen; Settings for now, as in the design.
-                ListRow(icon: AppIconPaths.help, label: 'Help & support', onTap: () => context.push(Routes.settings)),
-              ],
             ),
           ],
         ),
@@ -124,63 +102,29 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initial});
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.learner, required this.userId});
 
-  final String initial;
+  final Learner learner;
+  final String? userId;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 84,
-      height: 88,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 84,
-            height: 84,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.violetLight, AppColors.violetDeep],
-              ),
-              boxShadow: [BoxShadow(color: AppColors.violetEdge, offset: const Offset(0, 4))],
-            ),
-            child: Text(initial, style: AppText.h1.copyWith(fontSize: 36, color: Colors.white)),
+    return Row(
+      children: [
+        ProfileAvatar(name: learner.name, userId: userId),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(learner.name.isEmpty ? 'Learner' : learner.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h2),
+              const SizedBox(height: 2),
+              Text('Level ${learner.level} · ${learner.xp} XP', style: AppText.small.copyWith(fontWeight: FontWeight.w800)),
+            ],
           ),
-          Positioned(
-            right: -6,
-            bottom: -2,
-            child: Semantics(
-              label: 'Edit photo',
-              button: true,
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: () => context.push(Routes.settings),
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.yellow,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.background, width: 3),
-                    ),
-                    child: AppIcon(AppIconPaths.edit, size: 15, color: AppColors.ink, strokeWidth: 2.6),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -62,7 +62,7 @@ class LessonTopBar extends StatelessWidget {
               icon: AppIcon(
                 close ? AppIconPaths.close : AppIconPaths.back,
                 size: close ? 22 : 24,
-                color: close ? AppColors.muted : AppColors.violet,
+                color: close ? AppColors.muted : AppColors.primaryInk,
                 strokeWidth: 2.8,
               ),
             ),
@@ -112,7 +112,7 @@ class QuestionHeader extends StatelessWidget {
     children: [
       Text(
         'STEP ${DemoLesson.questionStep} OF ${DemoLesson.steps} · ${DemoLesson.questionSkill}',
-        style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1),
+        style: AppText.eyebrow.copyWith(fontSize: 13),
       ),
       const SizedBox(height: 6),
       Semantics(header: true, child: Text('Fill in the blank', style: AppText.h1)),
@@ -186,7 +186,7 @@ class OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, bd, edge, fg) = switch (look) {
       OptionLook.normal => (AppColors.surface, AppColors.border, AppColors.border, AppColors.ink),
-      OptionLook.selected => (AppColors.soft(const Color(0xFFF4F1FF)), AppColors.violet, AppColors.violet, AppColors.ink),
+      OptionLook.selected => (AppColors.tint50, AppColors.primaryEdge, AppColors.primaryEdge, AppColors.ink),
       OptionLook.correct => (AppColors.greenBg, AppColors.green, AppColors.soft(const Color(0xFF9FDDBE)), AppColors.green),
       OptionLook.wrong => (AppColors.redBg, AppColors.red, AppColors.soft(const Color(0xFFF7C9CB)), AppColors.red),
       OptionLook.faded => (AppColors.surface, AppColors.border, AppColors.border, AppColors.chevron),
@@ -216,8 +216,7 @@ class OptionTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: bd, width: 2),
-            boxShadow: [BoxShadow(color: edge, offset: const Offset(0, 4))],
+            border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
           ),
           child: Row(
             children: [
@@ -292,7 +291,7 @@ class _ColorChunkyButtonState extends State<ColorChunkyButton> {
               borderRadius: BorderRadius.circular(AppSpace.radiusButton),
               boxShadow: _down ? const [] : [BoxShadow(color: widget.edge, offset: const Offset(0, 4))],
             ),
-            child: Text(widget.label.toUpperCase(), style: AppText.button.copyWith(color: widget.foreground)),
+            child: Text(widget.label, style: AppText.button.copyWith(color: widget.foreground)),
           ),
         ),
       ),

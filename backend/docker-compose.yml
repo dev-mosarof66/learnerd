@@ -64,6 +64,9 @@ services:
     command: ["node", "dist/server.js"]
     ports:
       - "${API_PORT:-3000}:3000"
+    volumes:
+      # Keeps Sora's generated greetings across restarts and rebuilds.
+      - ttscache:/app/var/tts-cache
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -88,3 +91,4 @@ services:
 volumes:
   pgdata:
   redisdata:
+  ttscache:

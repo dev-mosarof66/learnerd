@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../state/session.dart';
+import 'plan_api.dart';
 
 /// Read-only views of [OnboardingData] used by the plan screens, with the
 /// design's demo values when an answer is still missing.
@@ -57,72 +58,66 @@ String daysSummary(int n) => switch (n) {
 
 /// One row in "This week".
 class PlanItem {
-  const PlanItem(this.title, this.detail, {this.tag, this.tagColor, this.tagBackground});
+  const PlanItem(this.title, this.detail, {this.note, this.tag, this.tagColor, this.tagBackground});
 
   final String title;
   final String detail;
+
+  /// Why it is in the plan (Sora's line), when the server wrote one.
+  final String? note;
   final String? tag;
   final Color? tagColor;
   final Color? tagBackground;
 }
 
-/// Demo week-1 lessons for each mode: (title, skill).
-const _lessons = {
-  LearningMode.professional: [
-    ('Introduce yourself at work', 'Speaking'),
-    ('Past simple for status updates', 'Grammar'),
-    ('Polite emails that get replies', 'Writing'),
-    ('Small talk before meetings', 'Listening'),
-    ('Useful phrases for meetings', 'Vocabulary'),
-  ],
-  LearningMode.everyday: [
-    ('Greetings and small talk', 'Speaking'),
-    ('Ordering food and drinks', 'Vocabulary'),
-    ('Texting friends naturally', 'Writing'),
-    ('Asking for directions', 'Listening'),
-    ('Present simple for routines', 'Grammar'),
-  ],
-  LearningMode.academic: [
-    ('Introducing yourself in class', 'Speaking'),
-    ('Following a short lecture', 'Listening'),
-    ('Linking words for essays', 'Writing'),
-    ('Academic word list: set 1', 'Vocabulary'),
-    ('The passive in reports', 'Grammar'),
-  ],
-  LearningMode.ielts: [
-    ('Speaking Part 1: about you', 'Speaking'),
-    ('Listening Section 1', 'Listening'),
-    ('Task 1: describing a chart', 'Writing'),
-    ('Skimming and scanning', 'Reading'),
-    ('Band-boosting vocabulary', 'Vocabulary'),
-  ],
-};
+/// Demo week-1 lessons: (title, skill).
+const _lessons = [
+  ('Introduce yourself at work', 'Speaking'),
+  ('Past simple for status updates', 'Grammar'),
+  ('Polite emails that get replies', 'Writing'),
+  ('Small talk before meetings', 'Listening'),
+  ('Useful phrases for meetings', 'Vocabulary'),
+];
 
-/// Week 1: one item per practice day, a check-in on day 3 and a test last.
-/// TODO(backend): the plan comes from the plan service.
+PlanItem _checkIn() => PlanItem(
+  'Quick check-in',
+  '5 questions',
+  tag: 'Tunes your plan',
+  tagColor: const Color(0xFF0B6B60),
+  tagBackground: AppColors.soft(const Color(0xFFE3F5F2)),
+);
+
+PlanItem _weekTest(int minutes) => PlanItem(
+  'Week 1 test',
+  '$minutes min · all skills',
+  tag: 'Builds week 2',
+  tagColor: const Color(0xFF7A5200),
+  tagBackground: AppColors.soft(const Color(0xFFFFF4DA)),
+);
+
+/// Week 1 as the server built it (Gemini's lessons, or its starter plan).
+List<PlanItem> planItems(BuiltPlan plan) => [
+  for (final d in plan.days)
+    switch (d.kind) {
+      'check_in' => _checkIn(),
+      'weekly_test' => _weekTest(d.minutes),
+      _ => PlanItem(d.title, '${d.minutes} min · ${d.skill ?? 'Mixed'}', note: d.description),
+    },
+];
+
+/// Week 1 worked out on the device: one item per practice day, a check-in
+/// on day 3 and a test last. Only for previews, before a plan is built.
 List<PlanItem> weekOnePlan(OnboardingData o) {
   final n = o.daysPerWeek.clamp(1, 7);
-  final lessons = _lessons[o.modeOrDefault]!;
+  const lessons = _lessons;
   final min = o.minutesPerDay;
   var next = 0;
   return [
     for (var i = 0; i < n; i++)
       if (i == n - 1)
-        PlanItem(
-          'Week 1 test',
-          '$min min · all skills',
-          tag: 'Builds week 2',
-          tagColor: const Color(0xFF7A5200),
-          tagBackground: AppColors.soft(const Color(0xFFFFF4DA)),
-        )
+        _weekTest(min)
       else if (i == 2 && n >= 4)
-        PlanItem(
-          'Quick check-in',
-          '5 questions',
-          tag: 'Tunes your plan',
-          tagColor: const Color(0xFF0B6B60),
-          tagBackground: AppColors.soft(const Color(0xFFE3F5F2)),
-        )
+        _checkIn()
       else
         () {
           final l = lessons[next++ % lessons.length];

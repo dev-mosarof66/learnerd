@@ -3,9 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_client.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/session.dart';
+import 'auth_api.dart';
 import 'flow_layout.dart';
+import 'sign_in_flow.dart';
 
 /// A dialling code the learner can pick.
 class _Country {
@@ -72,12 +75,23 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     return true;
   }
 
-  void _send() {
+  bool _sending = false;
+
+  Future<void> _send() async {
+    if (_sending) return;
     final d = _digits;
-    final pretty = _group(d);
-    ref.read(onboardingProvider.notifier).setPhone('${_country.code} $pretty');
-    // TODO(backend): request a one-time code for ${_country.code}$d.
-    context.push(Routes.otp);
+    final code = _country.code;
+    setState(() => _sending = true);
+    try {
+      await ref.read(authApiProvider).startPhone('$code$d');
+      if (!mounted) return;
+      ref.read(onboardingProvider.notifier).setPhone('$code ${_group(d)}');
+      context.push(Routes.otp);
+    } on ApiException catch (e) {
+      if (mounted) showApiError(context, e);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   Future<void> _pickCountry() async {
@@ -99,14 +113,14 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 minTileHeight: 52,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 24),
                 selected: ct == _country,
-                selectedColor: AppColors.violet,
+                selectedColor: AppColors.primaryInk,
                 title: Text(
                   ct.name,
-                  style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: ct == _country ? AppColors.violet : AppColors.ink),
+                  style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: ct == _country ? AppColors.primaryInk : AppColors.ink),
                 ),
                 trailing: Text(
                   ct.code,
-                  style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: ct == _country ? AppColors.violet : AppColors.muted),
+                  style: AppText.body.copyWith(fontWeight: FontWeight.w900, color: ct == _country ? AppColors.primaryInk : AppColors.muted),
                 ),
                 onTap: () => Navigator.of(c).pop(ct),
               ),
@@ -122,7 +136,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     final focused = _focus.hasFocus;
     return FlowScaffold(
       top: TopBar(onBack: () => goBackOr(context, Routes.signIn)),
-      bottom: [ChunkyButton(label: 'Send code', onPressed: _plausible ? _send : null)],
+      bottom: [ChunkyButton(label: _sending ? 'Sending…' : 'Send code', onPressed: _plausible && !_sending ? _send : null)],
       children: [
         const FlowTitle(line1: "What's your", line2: 'phone number?', sub: "We'll text you a 6-digit code to sign in."),
         const SizedBox(height: 36),
@@ -146,7 +160,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: AppColors.border, width: 2),
-                    boxShadow: [BoxShadow(color: AppColors.border, offset: const Offset(0, 4))],
                   ),
                   alignment: Alignment.center,
                   child: Row(
@@ -167,8 +180,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: focused ? AppColors.violet : AppColors.border, width: 2),
-                  boxShadow: [BoxShadow(color: focused ? AppColors.tint300 : AppColors.border, offset: const Offset(0, 4))],
+                  border: Border.all(color: focused ? AppColors.primaryEdge : AppColors.border, width: 2),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 alignment: Alignment.centerLeft,

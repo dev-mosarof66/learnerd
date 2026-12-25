@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_icon.dart';
 
 /// The signed-in app frame: the current tab above the bottom tab bar.
-/// Tabs: Home, Path, Resources, Progress, Profile.
+/// Tabs: Home, Path, Resources, Feeds, Profile.
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.shell});
 
@@ -16,7 +16,7 @@ class MainShell extends StatelessWidget {
     (AppIconPaths.home, 'Home'),
     (AppIconPaths.path, 'Path'),
     (AppIconPaths.library, 'Resources'),
-    (AppIconPaths.progress, 'Progress'),
+    (AppIconPaths.progress, 'Feeds'),
     (AppIconPaths.profile, 'Profile'),
   ];
 
@@ -63,7 +63,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.violet : AppColors.subtle;
+    final color = selected ? AppColors.primaryInk : AppColors.subtle;
     return Semantics(
       button: true,
       selected: selected,

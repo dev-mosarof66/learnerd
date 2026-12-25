@@ -124,7 +124,7 @@ class FlowLabel extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 4),
     child: Semantics(
       header: true,
-      child: Text(text.toUpperCase(), style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2, color: AppColors.muted)),
+      child: Text(text, style: AppText.eyebrow.copyWith(fontSize: 13, color: AppColors.muted)),
     ),
   );
 }
@@ -150,12 +150,12 @@ class FlowTextLink extends StatelessWidget {
         minimumSize: Size(expand ? double.infinity : 44, 44),
         padding: const EdgeInsets.symmetric(horizontal: 4),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        foregroundColor: AppColors.violet,
+        foregroundColor: AppColors.primaryInk,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Text(
-        label.toUpperCase(),
-        style: AppText.button.copyWith(fontSize: fontSize, color: AppColors.violet, letterSpacing: 0.6),
+        label,
+        style: AppText.button.copyWith(fontSize: fontSize, color: AppColors.primaryInk),
       ),
     ),
   );

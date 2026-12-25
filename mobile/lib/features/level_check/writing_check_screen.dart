@@ -56,7 +56,7 @@ class _WritingCheckScreenState extends ConsumerState<WritingCheckScreen> {
     final countStyle = AppText.small.copyWith(fontWeight: FontWeight.w800);
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(18),
-      borderSide: BorderSide(color: AppColors.violet, width: 2),
+      borderSide: BorderSide(color: AppColors.primaryEdge, width: 2),
     );
 
     return LevelCheckFrame(
@@ -80,10 +80,7 @@ class _WritingCheckScreenState extends ConsumerState<WritingCheckScreen> {
           child: Text('Your answer', style: AppText.small.copyWith(fontWeight: FontWeight.w900)),
         ),
         DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [BoxShadow(color: AppColors.tint300, offset: const Offset(0, 4))],
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18)),
           child: TextField(
             controller: _text,
             minLines: 8,

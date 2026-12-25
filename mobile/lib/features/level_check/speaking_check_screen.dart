@@ -147,7 +147,7 @@ class _SpeakingCheckScreenState extends ConsumerState<SpeakingCheckScreen> with 
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _recording ? _recRed.withValues(alpha: 0.16) : AppColors.violet.withValues(alpha: 0.12),
+                        color: _recording ? _recRed.withValues(alpha: 0.16) : AppColors.primary.withValues(alpha: 0.12),
                       ),
                     ),
                   ),
@@ -165,11 +165,11 @@ class _SpeakingCheckScreenState extends ConsumerState<SpeakingCheckScreen> with 
                       height: 112,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: _recording ? _recRed : AppColors.violet,
+                        color: _recording ? _recRed : AppColors.primary,
                         shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: _recording ? _recEdge : AppColors.violetEdge, offset: const Offset(0, 6))],
+                        boxShadow: [BoxShadow(color: _recording ? _recEdge : AppColors.primaryEdge, offset: const Offset(0, 6))],
                       ),
-                      child: const AppIcon(_micPath, size: 44, color: Colors.white, strokeWidth: 2.2),
+                      child: AppIcon(_micPath, size: 44, color: _recording ? Colors.white : AppColors.onBrand, strokeWidth: 2.2),
                     ),
                   ),
                 ),

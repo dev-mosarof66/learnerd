@@ -9,6 +9,9 @@ export interface SpeechRequest {
   languageCode?: string;
   /** Audio tags that steer delivery and are not spoken, e.g. ["upbeat", "slowly"]. */
   tags?: string[];
+  /** Sampling. Temperature 0 with a fixed seed gives the same delivery on every request. */
+  temperature?: number;
+  seed?: number;
 }
 
 export interface Speech {
@@ -18,27 +21,41 @@ export interface Speech {
 }
 
 /** Speaks `text` with Gemini text-to-speech. */
-export async function synthesize({ text, voice, languageCode, tags = [] }: SpeechRequest): Promise<Speech> {
+export async function synthesize({ text, voice, languageCode, tags = [], temperature, seed }: SpeechRequest): Promise<Speech> {
   // Bracketed tags steer delivery without being spoken; longer directions get read aloud.
   const prompt = [...tags.map((t) => `[${t}]`), text].join(' ');
-  const res = await gemini().models.generateContent({
-    model: env.GEMINI_TTS_MODEL,
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    config: {
-      responseModalities: ['AUDIO'],
-      speechConfig: {
-        ...(languageCode ? { languageCode } : {}),
-        voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } },
+  // The streaming call finishes about twice as fast as the one-shot call (≈1.5 s vs ≈3 s
+  // for a short line), so collect its chunks even though we need the whole clip.
+  const stream = await retryOnNetworkError(() =>
+    gemini().models.generateContentStream({
+      model: env.GEMINI_TTS_MODEL,
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      config: {
+        ...(temperature !== undefined ? { temperature } : {}),
+        ...(seed !== undefined ? { seed } : {}),
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          ...(languageCode ? { languageCode } : {}),
+          voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } },
+        },
       },
-    },
-  });
-  const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
-  if (!part?.inlineData?.data) throw new Error(`Gemini returned no audio (finish: ${res.candidates?.[0]?.finishReason ?? 'unknown'})`);
-  const rate = /rate=(\d+)/.exec(part.inlineData.mimeType ?? '')?.[1];
-  return cleanSpeech({
-    pcm: Buffer.from(part.inlineData.data, 'base64'),
-    sampleRate: rate ? Number(rate) : 24_000,
-  });
+    }),
+  );
+  const chunks: Buffer[] = [];
+  let mimeType = '';
+  let finish: string | undefined;
+  for await (const res of stream) {
+    const candidate = res.candidates?.[0];
+    finish = candidate?.finishReason ?? finish;
+    for (const p of candidate?.content?.parts ?? []) {
+      if (!p.inlineData?.data) continue;
+      mimeType ||= p.inlineData.mimeType ?? '';
+      chunks.push(Buffer.from(p.inlineData.data, 'base64'));
+    }
+  }
+  if (!chunks.length) throw new Error(`Gemini returned no audio (finish: ${finish ?? 'unknown'})`);
+  const rate = /rate=(\d+)/.exec(mimeType)?.[1];
+  return cleanSpeech({ pcm: Buffer.concat(chunks), sampleRate: rate ? Number(rate) : 24_000 });
 }
 
 /**
@@ -93,4 +110,52 @@ export function toWav({ pcm, sampleRate }: Speech): Buffer {
   header.write('data', 36);
   header.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([header, pcm]);
+}
+
+/** Runs [call] again once when the connection itself failed (a timeout or reset on the way to Gemini). */
+async function retryOnNetworkError<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (err) {
+    const msg = err instanceof Error ? `${err.message} ${String((err as { cause?: { code?: string } }).cause?.code ?? '')}` : '';
+    if (!/fetch failed|ECONNRESET|ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT|EAI_AGAIN/.test(msg)) throw err;
+    return call();
+  }
+}
+
+/**
+ * Evens out loudness so every line plays at the same level: trims leading silence,
+ * scales the speech to a fixed loudness (RMS of the voiced part) and keeps peaks
+ * under -1.5 dBFS. Used for Sora's bundled lines and the greetings made live.
+ */
+export function levelSpeech({ pcm, sampleRate }: Speech, targetDb = -18): Speech {
+  const s = new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.length / 2));
+  const win = Math.max(1, Math.round(sampleRate * 0.02));
+  const quiet = 32768 * 10 ** (-50 / 20);
+  let start = 0;
+  for (; start + win < s.length; start += win) {
+    let peak = 0;
+    for (let k = start; k < start + win; k++) peak = Math.max(peak, Math.abs(s[k]));
+    if (peak > quiet) break;
+  }
+  start = Math.max(0, start - Math.round(sampleRate * 0.03));
+  let sum = 0;
+  let n = 0;
+  let peak = 1;
+  for (let i = start; i + win <= s.length; i += win) {
+    let e = 0;
+    for (let k = i; k < i + win; k++) {
+      e += s[k] * s[k];
+      peak = Math.max(peak, Math.abs(s[k]));
+    }
+    if (Math.sqrt(e / win) > 32768 * 10 ** (-40 / 20)) {
+      sum += e;
+      n += win;
+    }
+  }
+  const rms = n ? Math.sqrt(sum / n) : 1;
+  const gain = Math.min((32768 * 10 ** (targetDb / 20)) / rms, (32767 * 10 ** (-1.5 / 20)) / peak);
+  const out = Buffer.alloc((s.length - start) * 2);
+  for (let i = start; i < s.length; i++) out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(s[i] * gain))), (i - start) * 2);
+  return { pcm: out, sampleRate };
 }

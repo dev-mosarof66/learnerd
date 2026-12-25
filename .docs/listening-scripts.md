@@ -258,9 +258,9 @@ You might remember the study we discussed last week, which found a strong link b
 
 *On screen:* Why does the lecturer mention the earlier study? (**To show why one study alone is not enough** / To prove that diet affects exam performance / To criticise students for not reading it)
 
-### ac-l-15 · C1 · V11
+### ac-l-15 · C1 · V5
 
-*Voice:* V11, Irish or Scottish man, 40s, relaxed
+*Voice:* V5, South Asian woman (Indian or Bangladeshi English), 30s
 
 Well, Farhan, it's certainly an ambitious proposal. Interviewing two hundred farmers across six districts would give you a wealth of data. I just wonder whether that's realistic in eight months, given that you'll also need to transcribe and analyse everything. Perhaps we could talk about narrowing the focus a little.
 
@@ -340,9 +340,9 @@ About Monday's training: we were expecting twenty people, but five have cancelle
 
 *On screen:* How many people should the handouts be printed for? (Fifteen / Twenty / **Eighteen**)
 
-### pr-l-10 · B2 · V4
+### pr-l-10 · B2 · V7
 
-*Voice:* V4, American man, 30s, friendly
+*Voice:* V7, Australian woman, 30s, upbeat
 
 So, the new schedule. On paper it looks great, and I can see why management likes it. My only concern is that it assumes nobody ever gets ill or goes on leave, which, let's be honest, isn't how things work here.
 

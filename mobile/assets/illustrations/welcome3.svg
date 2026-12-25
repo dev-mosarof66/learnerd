@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="440" viewBox="0 0 390 440">
-<defs><linearGradient id="s2wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F3FF"/><stop offset="1" stop-color="#E6DCFF"/></linearGradient>
+<defs><linearGradient id="s2wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F3FF"/><stop offset="1" stop-color="#F6F3FF"/></linearGradient>
 <linearGradient id="s2potG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFD978"/><stop offset="1" stop-color="#EBA21F"/></linearGradient>
 <linearGradient id="s2leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2BB39E"/><stop offset="1" stop-color="#0B7A6E"/></linearGradient>
 <linearGradient id="s2sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8E6"/><stop offset="1" stop-color="#FFE3A3"/></linearGradient>
 <radialGradient id="s2glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFE7A6" stop-opacity="0.9"/><stop offset="1" stop-color="#FFE7A6" stop-opacity="0"/></radialGradient>
 <linearGradient id="s2chairG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A85FF"/><stop offset="1" stop-color="#5B3DD8"/></linearGradient></defs>
-<rect width="390" height="440" fill="url(#s2wall)"/>
+
 <circle cx="300" cy="120" r="90" fill="url(#s2glow)"/>
 <path d="M300 0v66" stroke="#8F8AA8" stroke-width="2"/>
 <path d="M272 96a28 28 0 0 1 56 0z" fill="#FFC23D"/><rect x="270" y="94" width="60" height="6" rx="3" fill="#E0A01F"/>
@@ -16,7 +16,7 @@
 <circle cx="52" cy="134" r="12" fill="#FFC23D"/><circle cx="84" cy="134" r="12" fill="#FFC23D"/><circle cx="116" cy="134" r="12" fill="#fff" stroke="#6C4CF1" stroke-width="3"/>
 <path d="M46 98l4 4 7-8M78 98l4 4 7-8M110 98l4 4 7-8M46 134l4 4 7-8M78 134l4 4 7-8" stroke="#1F1B3A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="94" y="166" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#6B6785">5 of 6 days done</text>
-<rect x="-10" y="336" width="410" height="104" fill="#E1D7FF"/>
+
 <ellipse cx="200" cy="384" rx="180" ry="34" fill="#D2C4FF"/>
 <rect x="232" y="196" width="150" height="132" rx="44" fill="url(#s2chairG)"/>
 <rect x="214" y="290" width="186" height="54" rx="24" fill="#5B3DD8"/>

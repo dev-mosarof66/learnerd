@@ -4,9 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_client.dart';
 import '../../core/services/speech.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/session.dart';
+import '../../state/auth_session.dart';
+import '../auth/sign_in_flow.dart' show showApiError;
+import '../auth/flow_layout.dart' show isEditing;
+import '../home/home_api.dart';
 
 /// Sora's first line, before a name is typed.
 const _intro = "Hi! I'm Sora. I'll be learning English with you.";
@@ -58,23 +63,59 @@ class _NameScreenState extends ConsumerState<NameScreen> with SingleTickerProvid
     setState(() {});
     // Greet once the learner pauses typing, and only for a new name.
     _typingPause?.cancel();
+    _greeting++; // a greeting still loading is for an older name: drop it
     if (_typed.isEmpty || _typed == _spokenName) return;
-    _typingPause = Timer(const Duration(milliseconds: 900), () => _say(_line, name: _typed));
+    _typingPause = Timer(const Duration(milliseconds: 600), () => _say(_line, name: _typed));
   }
 
-  void _say(String line, {required String name}) {
+  /// Sora's recorded fallback when the named greeting can't be made in time.
+  static const _niceToMeet = "It's a pleasure to meet you!";
+
+  /// Counts greetings asked for; one that comes back after a newer one (or more typing) is dropped.
+  int _greeting = 0;
+
+  /// The server takes ~3 s the first time it says a name; past this, Sora uses device speech.
+  static const _greetingWait = Duration(seconds: 4);
+
+  Future<void> _say(String line, {required String name}) async {
     if (!mounted) return;
     _spokenName = name;
     if (!ref.read(appPrefsProvider).sound) return;
-    _speech.say(line);
-    // Bounce for roughly as long as the line takes to say.
-    if (!MediaQuery.disableAnimationsOf(context)) {
-      _talk.repeat(reverse: true);
-      _talkEnd?.cancel();
-      _talkEnd = Timer(Duration(milliseconds: 380 * line.split(' ').length), () {
-        if (mounted) _talk.animateTo(0, duration: const Duration(milliseconds: 160));
-      });
+    if (name.isEmpty) {
+      unawaited(_speech.saySora(line)); // the recorded intro
+      _bounce(Duration(milliseconds: 380 * line.split(' ').length));
+      return;
     }
+    // "Hello Rafi, good evening! ..." is made on the server for the name; Sora bounces while it loads.
+    final id = ++_greeting;
+    _bounce(_greetingWait);
+    final bytes = await ref
+        .read(apiClientProvider)
+        .postForBytes(
+          '/sora/greeting',
+          body: {'kind': 'hello', 'name': name, 'partOfDay': partOfDay(DateTime.now())},
+          timeout: _greetingWait,
+        );
+    if (!mounted || id != _greeting) return;
+    final length = bytes == null ? null : await _speech.playBytes(bytes);
+    if (!mounted || id != _greeting) return;
+    if (length == null || length == Duration.zero) {
+      // The server couldn't make it in time: a recorded line in Sora's own voice, never device speech.
+      unawaited(_speech.saySora(_niceToMeet));
+      _bounce(const Duration(milliseconds: 1800));
+    } else {
+      _bounce(length);
+    }
+  }
+
+  /// Sora's talking bounce for [length].
+  void _bounce(Duration length) {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _talk.repeat(reverse: true);
+    _talkEnd?.cancel();
+    _talkEnd = Timer(length, () {
+      if (mounted) _talk.animateTo(0, duration: const Duration(milliseconds: 160));
+    });
   }
 
   @override
@@ -89,10 +130,36 @@ class _NameScreenState extends ConsumerState<NameScreen> with SingleTickerProvid
 
   bool get _valid => _name.text.trim().isNotEmpty;
 
+  bool _saving = false;
+
   void _continue() {
-    if (!_valid) return;
+    if (!_valid || _saving) return;
+    if (isEditing(context)) {
+      unawaited(_save());
+      return;
+    }
     ref.read(onboardingProvider.notifier).setName(_name.text);
-    context.go(Routes.mode);
+    context.go(Routes.language);
+  }
+
+  /// Opened from Settings: saves the new name, then goes back there.
+  Future<void> _save() async {
+    final name = _typed;
+    setState(() => _saving = true);
+    try {
+      if (ref.read(accountIdProvider) != null) {
+        final api = ref.read(homeApiProvider);
+        await ref.read(authSessionProvider.notifier).run((s) => api.saveName(s, name));
+      }
+      if (!mounted) return;
+      ref.read(onboardingProvider.notifier).setName(name);
+      ref.read(learnerProvider.notifier).rename(name);
+      context.pop();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showApiError(context, e);
+    }
   }
 
   @override
@@ -101,12 +168,13 @@ class _NameScreenState extends ConsumerState<NameScreen> with SingleTickerProvid
     // shrinks and the title (the bubble already asks) and log-in row hide.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     const quick = Duration(milliseconds: 200);
+    final editing = isEditing(context);
     return Scaffold(
       body: SafeArea(
         child: PhoneFrame(
           child: Column(
             children: [
-              const TopBar(steps: 1, back: false),
+              editing ? const TopBar(title: 'Edit profile') : const TopBar(steps: 1, back: false),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 16, AppSpace.screenX, 16),
@@ -165,10 +233,7 @@ class _NameScreenState extends ConsumerState<NameScreen> with SingleTickerProvid
                         child: Text('First name', style: AppText.small.copyWith(fontWeight: FontWeight.w900)),
                       ),
                       DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [BoxShadow(color: AppColors.tint300, offset: const Offset(0, 4))],
-                        ),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
                         child: TextField(
                           controller: _name,
                           autofillHints: const [AutofillHints.givenName],
@@ -181,7 +246,7 @@ class _NameScreenState extends ConsumerState<NameScreen> with SingleTickerProvid
                             contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide(color: AppColors.violet, width: 2),
+                              borderSide: BorderSide(color: AppColors.primaryEdge, width: 2),
                             ),
                           ),
                         ),
@@ -194,8 +259,18 @@ class _NameScreenState extends ConsumerState<NameScreen> with SingleTickerProvid
                 padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 8, AppSpace.screenX, 16),
                 child: Column(
                   children: [
-                    ChunkyButton(label: 'Continue', onPressed: _valid ? _continue : null),
-                    if (!typing) ...[
+                    ChunkyButton(
+                      label: editing ? 'Save' : 'Continue',
+                      onPressed: _valid && !_saving ? _continue : null,
+                      trailing: AppIcon(
+                        AppIconPaths.forward,
+                        size: 24,
+                        color: AppColors.onBrand,
+                        tone: AppColors.onBrand.withValues(alpha: 0.28),
+                        strokeWidth: 2.2,
+                      ),
+                    ),
+                    if (!typing && !editing) ...[
                       const SizedBox(height: 4),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -206,11 +281,11 @@ class _NameScreenState extends ConsumerState<NameScreen> with SingleTickerProvid
                             style: TextButton.styleFrom(
                               minimumSize: const Size(44, 44),
                               padding: const EdgeInsets.symmetric(horizontal: 6),
-                              foregroundColor: AppColors.violet,
+                              foregroundColor: AppColors.primaryInk,
                             ),
                             child: Text(
                               'Log in',
-                              style: AppText.small.copyWith(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.violet),
+                              style: AppText.small.copyWith(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                             ),
                           ),
                         ],

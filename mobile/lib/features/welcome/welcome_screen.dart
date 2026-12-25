@@ -99,9 +99,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             style: TextButton.styleFrom(
                               minimumSize: const Size(44, 44),
                               padding: const EdgeInsets.symmetric(horizontal: 6),
-                              foregroundColor: AppColors.violet,
+                              foregroundColor: AppColors.primaryInk,
                             ),
-                            child: Text('SKIP', style: AppText.button.copyWith(fontSize: 15, letterSpacing: 0.5, color: AppColors.violet)),
+                            child: Text('Skip', style: AppText.button.copyWith(fontSize: 15, color: AppColors.primaryInk)),
                           ),
                         ],
                       ),
@@ -117,20 +117,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                 ],
               ),
-              // Bottom: fade over the illustration, dots and the CTA.
+              // Bottom: the dots and the CTA.
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
                 child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [AppColors.background.withValues(alpha: 0), AppColors.background],
-                      stops: const [0, 0.38],
-                    ),
-                  ),
                   padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 60, AppSpace.screenX, 16),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -156,7 +148,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                       width: i == _page ? 24 : 10,
                                       height: 10,
                                       decoration: BoxDecoration(
-                                        color: i == _page ? AppColors.violet : AppColors.soft(const Color(0xFFD6CCFA)),
+                                        color: i == _page ? AppColors.primary : AppColors.tint300,
                                         borderRadius: BorderRadius.circular(5),
                                       ),
                                     ),
@@ -167,7 +159,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      ChunkyButton(label: last ? 'Get started' : 'Continue', onPressed: _continue),
+                      ChunkyButton(
+                        label: last ? 'Get started' : 'Continue',
+                        onPressed: _continue,
+                        trailing: AppIcon(
+                          last ? AppIconPaths.launch : AppIconPaths.forward,
+                          size: 24,
+                          color: AppColors.onBrand,
+                          tone: AppColors.onBrand.withValues(alpha: 0.28),
+                          strokeWidth: 2.2,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -232,24 +234,6 @@ class _SlideView extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Soft fade where the illustration meets the title.
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      height: 56,
-                      child: IgnorePointer(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [AppColors.background, AppColors.background.withValues(alpha: 0)],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 );
               },
@@ -279,9 +263,8 @@ class _NightColors extends ColorMapper {
     final pale = hsl.lightness > 0.84;
     final cool = hsl.saturation < 0.2 || (hsl.hue >= 225 && hsl.hue <= 300);
     if (!pale || !cool) return color;
-    // The wall's top colour is the light page background, which is why the
-    // scene blends in seamlessly; it becomes the dark page background here.
-    if (color.toARGB32() == 0xFFF6F3FF) return AppColors.background;
+    // The scenes have no wall: the page (and in dark, the starry sky) shows
+    // through behind them.
     if (hsl.lightness >= 0.99) return const HSLColor.fromAHSL(1, 250, 0.3, 0.25).toColor().withValues(alpha: color.a);
     // Other pale tones keep their distance from the background, in its hue.
     final bg = HSLColor.fromColor(AppColors.background);

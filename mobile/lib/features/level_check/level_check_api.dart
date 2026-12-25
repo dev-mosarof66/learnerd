@@ -60,6 +60,9 @@ class CheckItem extends CheckStep {
   String get question => _s('question');
   String get script => _s('script');
 
+  /// Server path of the recorded clip (`/audio/listening/...`), or null to read [script] with device speech.
+  String? get audioUrl => content['audioUrl'] as String?;
+
   // Speaking.
   String get prompt => _s('prompt');
   int get maxSeconds => _i('maxSeconds', 45);
@@ -78,7 +81,6 @@ class CheckResult {
     required this.rangeLow,
     required this.rangeHigh,
     required this.sections,
-    required this.estimates,
   });
 
   factory CheckResult.fromJson(Map<String, dynamic> j) {
@@ -92,11 +94,6 @@ class CheckResult {
       sections: {
         for (final k in ['grammar', 'listening', 'speaking', 'writing']) k: (s[k] as num?)?.toInt(),
       },
-      estimates: [
-        for (final e in (j['estimates'] as List? ?? const []))
-          if (LearningMode.values.any((m) => m.name == e['mode']))
-            (LearningMode.values.byName(e['mode'] as String), (e['score'] as num).toInt(), e['levelLabel'] as String),
-      ],
     );
   }
 
@@ -110,9 +107,6 @@ class CheckResult {
 
   /// Section scores 0..100; null when skipped.
   final Map<String, int?> sections;
-
-  /// Rough levels in the other modes: (mode, score, label).
-  final List<(LearningMode, int, String)> estimates;
 }
 
 /// The level-check service. Public: works before login.

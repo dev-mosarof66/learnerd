@@ -88,7 +88,11 @@ async function main() {
   });
   await new Promise((r) => setTimeout(r, 500));
   const [during, ms] = await timed(() => fetch(`${base}/health`));
-  record('Serves normal traffic during a slowloris attack (200 sockets)', during.status === 200 && ms < 1000, `health ${during.status} in ${ms} ms`);
+  record(
+    'Serves normal traffic during a slowloris attack (200 sockets)',
+    during.status === 200 && ms < 1000,
+    `health ${during.status} in ${ms} ms`,
+  );
   const slowHeld = await slow.held;
   record(
     'Drops slow-header clients',
@@ -99,16 +103,27 @@ async function main() {
   // 3. Idle sockets that never send a byte.
   const idle = openSockets(200, () => undefined);
   const idleHeld = await idle.held;
-  record('Drops silent connections', Math.max(...idleHeld) <= limit, `median ${median(idleHeld)} ms, longest ${Math.max(...idleHeld)} ms (limit ${limit} ms)`);
+  record(
+    'Drops silent connections',
+    Math.max(...idleHeld) <= limit,
+    `median ${median(idleHeld)} ms, longest ${Math.max(...idleHeld)} ms (limit ${limit} ms)`,
+  );
 
   // 4. Brute force on sign-in (refresh-token guessing).
   const auth: number[] = [];
-  for (let i = 0; i < 80; i++) auth.push((await post('/api/v1/auth/refresh', JSON.stringify({ refreshToken: `guess-${i}-xxxxxxxx` }))).status);
+  for (let i = 0; i < 80; i++)
+    auth.push((await post('/api/v1/auth/refresh', JSON.stringify({ refreshToken: `guess-${i}-xxxxxxxx` }))).status);
   const firstBlock = auth.indexOf(429);
-  record('Blocks sign-in brute force', firstBlock !== -1 && firstBlock <= 61, `first 429 at attempt ${firstBlock + 1} of 80 (limit 60 per 15 min)`);
+  record(
+    'Blocks sign-in brute force',
+    firstBlock !== -1 && firstBlock <= 61,
+    `first 429 at attempt ${firstBlock + 1} of 80 (limit 60 per 15 min)`,
+  );
 
   // 5. Spoofed client IPs don't reset the limit.
-  const spoofed = await post('/api/v1/auth/refresh', JSON.stringify({ refreshToken: 'guess-spoofed-xxxx' }), { 'x-forwarded-for': '203.0.113.9' });
+  const spoofed = await post('/api/v1/auth/refresh', JSON.stringify({ refreshToken: 'guess-spoofed-xxxx' }), {
+    'x-forwarded-for': '203.0.113.9',
+  });
   record("Can't dodge limits with X-Forwarded-For", spoofed.status === 429, `status ${spoofed.status} (want 429)`);
 
   // 6. Flood: many connections hammering an endpoint.

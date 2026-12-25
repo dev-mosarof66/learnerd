@@ -1,12 +1,11 @@
 import { z } from 'zod';
-import { MODES } from '../utils/levels';
-import { hhmm, tag, timezone } from './common';
+import { availableLanguage, availableMode, hhmm, tag, timezone } from './common';
 
 export const profilePatch = z
   .object({
     displayName: z.string().trim().min(1).max(40).nullable(),
     timezone,
-    explanationLanguage: z.enum(['bn', 'en']),
+    explanationLanguage: availableLanguage,
   })
   .partial()
   .strict();
@@ -24,6 +23,6 @@ export const preferencesPatch = z
   .partial()
   .strict();
 
-export const modeBody = z.object({ mode: z.enum(MODES) }).strict();
+export const modeBody = z.object({ mode: availableMode }).strict();
 
 export const notificationPrefsPatch = z.object({ remindersEnabled: z.boolean(), reminderTime: hhmm.nullable() }).partial().strict();

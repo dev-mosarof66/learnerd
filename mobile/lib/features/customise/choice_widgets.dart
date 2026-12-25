@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/widgets/widgets.dart';
 
 /// Lavender fill behind a selected tile.
-Color get selectedTileBg => AppColors.soft(const Color(0xFFF4F1FF));
+Color get selectedTileBg => AppColors.tint50;
 
 /// A pill that toggles (interests, learning styles, day letters).
 class TogglePill extends StatelessWidget {
@@ -46,10 +46,9 @@ class TogglePill extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 3),
           padding: width == null ? const EdgeInsets.symmetric(horizontal: 16) : EdgeInsets.zero,
           decoration: BoxDecoration(
-            color: selected ? AppColors.violet : AppColors.surface,
+            color: selected ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: selected ? AppColors.violet : AppColors.border, width: 2),
-            boxShadow: [BoxShadow(color: selected ? AppColors.violetEdge : AppColors.border, offset: const Offset(0, 3))],
+            border: Border.all(color: selected ? AppColors.primaryEdge : AppColors.border, width: 2),
           ),
           // Container.alignment would make a pill with no fixed width fill
           // the row; Align with widthFactor 1 centres the label and still
@@ -63,7 +62,7 @@ class TogglePill extends StatelessWidget {
                 fontSize: fontSize,
                 fontWeight: fontWeight,
                 height: 1.2,
-                color: selected ? Colors.white : AppColors.ink,
+                color: selected ? AppColors.onBrand : AppColors.ink,
               ),
             ),
           ),
@@ -99,7 +98,7 @@ class ChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bd = selected ? AppColors.violet : AppColors.border;
+    final bd = selected ? AppColors.primaryEdge : AppColors.border;
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
@@ -117,8 +116,7 @@ class ChoiceTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? selectedTileBg : AppColors.surface,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: bd, width: 2),
-            boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
+            border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
           ),
           child: child,
         ),

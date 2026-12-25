@@ -23,7 +23,7 @@ class QuestsScreen extends StatelessWidget {
         child: PhoneFrame(
           child: Column(
             children: [
-              const TopBar(),
+              const TopBar(title: 'Quests'),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 4, AppSpace.screenX, 24),
@@ -39,11 +39,6 @@ class QuestsScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text('Quests', style: AppText.h1.copyWith(color: Colors.white)),
-                                ),
-                                const SizedBox(height: 4),
                                 Text(
                                   'Finish quests to earn gems and chests.',
                                   style: AppText.body.copyWith(color: const Color(0xFFDDF5F1), height: 1.35),
@@ -51,8 +46,6 @@ class QuestsScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          const Sora(mood: SoraMood.clap, width: 60, height: 80),
                         ],
                       ),
                     ),

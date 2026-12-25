@@ -19,26 +19,28 @@ import '../../features/level_check/level_result_screen.dart';
 import '../../features/level_check/listening_check_screen.dart';
 import '../../features/level_check/speaking_check_screen.dart';
 import '../../features/level_check/writing_check_screen.dart';
-import '../../features/modes/ielts_hub_screen.dart';
-import '../../features/modes/learning_mode_screen.dart';
+import '../../features/notifications/notifications_screen.dart';
 import '../../features/path/path_screen.dart';
 import '../../features/plan/building_plan_screen.dart';
 import '../../features/plan/forecast_screen.dart';
 import '../../features/plan/paywall_screen.dart';
+import '../../features/practice/polish_screen.dart';
+import '../../features/practice/practice_api.dart';
+import '../../features/practice/situation_screen.dart';
 import '../../features/plan/plan_ready_screen.dart';
 import '../../features/plan/profile_ready_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/profile/settings_screen.dart';
-import '../../features/progress/achievements_screen.dart';
 import '../../features/progress/progress_screen.dart';
 import '../../features/progress/weekly_review_screen.dart';
-import '../../features/resources/grammar_rules_screen.dart';
+import '../../features/resources/mistakes_screen.dart';
 import '../../features/resources/phrases_screen.dart';
+import '../../features/resources/saved_screen.dart';
 import '../../features/resources/resources_screen.dart';
 import '../../features/resources/vocabulary_screen.dart';
 import '../../features/social/leagues_screen.dart';
 import '../../features/social/quests_screen.dart';
-import '../../features/welcome/choose_mode_screen.dart';
+import '../../features/welcome/language_screen.dart';
 import '../../features/welcome/name_screen.dart';
 import '../../features/welcome/splash_screen.dart';
 import '../../features/welcome/welcome_screen.dart';
@@ -59,7 +61,10 @@ final appRouter = GoRouter(
       builder: (c, s) => WelcomeScreen(page: int.tryParse(s.pathParameters['page'] ?? '') ?? 1),
     ),
     GoRoute(path: Routes.name, builder: (c, s) => const NameScreen()),
-    GoRoute(path: Routes.mode, builder: (c, s) => const ChooseModeScreen()),
+    GoRoute(
+      path: Routes.language,
+      builder: (c, s) => LanguageScreen(editing: s.uri.queryParameters['edit'] == '1'),
+    ),
     GoRoute(path: Routes.levelCheck, builder: (c, s) => const LevelCheckIntroScreen()),
     GoRoute(path: Routes.checkGrammar, builder: (c, s) => const GrammarCheckScreen()),
     GoRoute(path: Routes.checkListening, builder: (c, s) => const ListeningCheckScreen()),
@@ -83,15 +88,19 @@ final appRouter = GoRouter(
     GoRoute(path: Routes.lessonFeedback, builder: (c, s) => const LessonFeedbackScreen()),
     GoRoute(path: Routes.lessonComplete, builder: (c, s) => const LessonCompleteScreen()),
     GoRoute(path: Routes.vocabulary, builder: (c, s) => const VocabularyScreen()),
-    GoRoute(path: Routes.grammarRules, builder: (c, s) => const GrammarRulesScreen()),
+    GoRoute(path: Routes.saved, builder: (c, s) => const SavedScreen()),
+    GoRoute(path: Routes.mistakes, builder: (c, s) => const MistakesScreen()),
     GoRoute(path: Routes.phrases, builder: (c, s) => const PhrasesScreen()),
-    GoRoute(path: Routes.achievements, builder: (c, s) => const AchievementsScreen()),
+    GoRoute(path: Routes.notifications, builder: (c, s) => const NotificationsScreen()),
+    GoRoute(path: Routes.polish, builder: (c, s) => const PolishScreen()),
+    GoRoute(
+      path: Routes.situation,
+      builder: (c, s) => SituationScreen(situation: Situation.fromId(s.pathParameters['id']) ?? Situation.meeting),
+    ),
     GoRoute(path: Routes.settings, builder: (c, s) => const SettingsScreen()),
     GoRoute(path: Routes.weeklyReview, builder: (c, s) => const WeeklyReviewScreen()),
     GoRoute(path: Routes.leagues, builder: (c, s) => const LeaguesScreen()),
     GoRoute(path: Routes.quests, builder: (c, s) => const QuestsScreen()),
-    GoRoute(path: Routes.ieltsHub, builder: (c, s) => const IeltsHubScreen()),
-    GoRoute(path: Routes.learningMode, builder: (c, s) => const LearningModeScreen()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => MainShell(shell: shell),
       branches: [

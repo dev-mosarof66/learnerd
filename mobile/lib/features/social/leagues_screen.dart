@@ -10,7 +10,7 @@ final _people = [
   ('Ayesha R.', 1105, const Color(0xFFD6336C)),
   ('Sabin T.', 980, const Color(0xFF0F8C7E)),
   ('Nusrat J.', 910, const Color(0xFFE8590C)),
-  ('You', 860, AppColors.violet),
+  ('You', 860, AppColors.primaryShade),
   ('Pema L.', 790, AppColors.amberText),
   ('Arjun M.', 720, const Color(0xFF2563EB)),
   ('Farhan H.', 655, const Color(0xFF0F8C7E)),
@@ -44,10 +44,10 @@ class LeaguesScreen extends ConsumerWidget {
         child: PhoneFrame(
           child: Column(
             children: [
-              const TopBar(),
+              const TopBar(title: 'Leagues'),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 0, AppSpace.screenX, 24),
+                  padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 12, AppSpace.screenX, 24),
                   children: [
                     Semantics(
                       label: 'League tiers: Bronze, Silver, Gold, Sapphire, Ruby. You are in Gold.',
@@ -186,7 +186,7 @@ class _PromotionDivider extends StatelessWidget {
         children: [
           line,
           const SizedBox(width: 8),
-          Text('PROMOTION ZONE', style: AppText.eyebrow.copyWith(letterSpacing: 0.6, color: const Color(0xFF0F6B3E))),
+          Text('Promotion zone', style: AppText.eyebrow.copyWith(color: const Color(0xFF0F6B3E))),
           const SizedBox(width: 8),
           line,
         ],

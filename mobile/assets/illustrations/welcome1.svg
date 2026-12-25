@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="440" viewBox="0 0 390 440">
-<defs><linearGradient id="s0wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F3FF"/><stop offset="1" stop-color="#E6DCFF"/></linearGradient>
+<defs><linearGradient id="s0wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F3FF"/><stop offset="1" stop-color="#F6F3FF"/></linearGradient>
 <linearGradient id="s0potG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFD978"/><stop offset="1" stop-color="#EBA21F"/></linearGradient>
 <linearGradient id="s0leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2BB39E"/><stop offset="1" stop-color="#0B7A6E"/></linearGradient>
 <linearGradient id="s0sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8E6"/><stop offset="1" stop-color="#FFE3A3"/></linearGradient>
-<linearGradient id="s0deskG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E2FF"/></linearGradient>
+<linearGradient id="s0deskG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
 <linearGradient id="s0mugG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8466FF"/><stop offset="1" stop-color="#4F35C2"/></linearGradient></defs>
-<rect width="390" height="440" fill="url(#s0wall)"/>
+
 <rect x="24" y="40" width="148" height="176" rx="18" fill="#fff"/>
 <rect x="34" y="50" width="128" height="156" rx="11" fill="url(#s0sunG)"/>
 <circle cx="126" cy="94" r="24" fill="#FFD36B" opacity="0.85"/>
@@ -18,7 +18,7 @@
 <rect x="302" y="58" width="12" height="32" rx="3" fill="#D6336C" transform="rotate(-14 308 88)"/>
 <ellipse cx="348.0" cy="91" rx="14.879999999999999" ry="6" fill="#4F35C2" opacity="0.12"/><path d="M336 66h24l-2.88 22h-18.240000000000002z" fill="url(#s0potG)"/><rect x="333" y="60" width="30" height="10" rx="5" fill="#FFD978"/><circle cx="348" cy="54" r="12" fill="url(#s0leafG)"/><circle cx="340" cy="60" r="8" fill="#2BB39E"/>
 <rect x="-10" y="326" width="410" height="24" rx="8" fill="url(#s0deskG)"/>
-<rect x="-10" y="350" width="410" height="90" fill="#DCD1FF"/>
+
 <ellipse cx="208" cy="330" rx="118" ry="7" fill="#4F35C2" opacity="0.12"/>
 <rect x="112" y="180" width="194" height="136" rx="14" fill="#2E2858"/>
 <rect x="120" y="188" width="178" height="118" rx="7" fill="#fff"/>

@@ -81,7 +81,7 @@ class CheckRound {
 Duration soraSay(WidgetRef ref, Speech speech, String line) {
   final length = Duration(milliseconds: 360 * line.split(' ').length);
   if (!ref.read(appPrefsProvider).sound) return Duration.zero;
-  speech.say(line);
+  unawaited(speech.saySora(line));
   return length;
 }
 
@@ -281,7 +281,7 @@ class _JourneyBarState extends State<JourneyBar> with SingleTickerProviderStateM
                         top: lineY - 3,
                         height: 6,
                         child: DecoratedBox(
-                          decoration: BoxDecoration(color: AppColors.violet, borderRadius: BorderRadius.circular(3)),
+                          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(3)),
                         ),
                       ),
                       // the stops
@@ -322,9 +322,9 @@ class _Stop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = done ? AppColors.violet : (current ? AppColors.yellow : AppColors.surface);
-    final bd = done ? AppColors.violetEdge : (current ? AppColors.yellowEdge : AppColors.tint300);
-    final fg = done ? Colors.white : (current ? const Color(0xFF5A3B00) : AppColors.faint);
+    final bg = done ? AppColors.primary : (current ? AppColors.yellow : AppColors.surface);
+    final bd = done ? AppColors.primaryEdge : (current ? AppColors.yellowEdge : AppColors.tint300);
+    final fg = done ? AppColors.onBrand : (current ? const Color(0xFF5A3B00) : AppColors.faint);
     return Container(
       width: _JourneyBarState._stop,
       height: _JourneyBarState._stop,
@@ -332,10 +332,10 @@ class _Stop extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
-        border: Border.all(color: bd, width: 2),
+        border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
       ),
       child: done
-          ? const AppIcon(AppIconPaths.check, size: 14, color: Colors.white, strokeWidth: 3)
+          ? const AppIcon(AppIconPaths.check, size: 14, color: AppColors.onBrand, strokeWidth: 3)
           : AppIcon(icon, size: 14, color: fg, strokeWidth: 2.4),
     );
   }
@@ -397,8 +397,8 @@ class _StageCardState extends ConsumerState<StageCard> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'ROUND ${r.step} OF 4 · ${r.name.toUpperCase()}',
-                    style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.1, color: AppColors.readable(r.color)),
+                    'Round ${r.step} of 4 · ${r.name}',
+                    style: AppText.eyebrow.copyWith(fontSize: 13, color: AppColors.readable(r.color)),
                   ),
                 ),
               ],

@@ -3,9 +3,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../core/widgets/widgets.dart';
+import '../plan/plan_api.dart';
 
 // ---------------------------------------------------------------------------
-// Demo week data (until the plan comes from the API).
+// This week, from the learner's plan.
 // ---------------------------------------------------------------------------
 
 enum DayStatus { done, today, locked, test }
@@ -30,10 +31,25 @@ class Skill {
   final Color color;
   final Color background;
 
-  static Skill get speaking => Skill('Speaking', LearningMode.everyday.color, LearningMode.everyday.tint);
-  static Skill get listening => Skill('Listening', LearningMode.academic.color, LearningMode.academic.tint);
-  static Skill get writing => Skill('Writing', LearningMode.professional.color, LearningMode.professional.tint);
-  static Skill get vocabulary => Skill('Vocabulary', LearningMode.academic.color, LearningMode.academic.tint);
+  static Skill get speaking => _of('Speaking', const Color(0xFFE8590C), const Color(0xFFFFF0E6));
+  static Skill get listening => _of('Listening', const Color(0xFF2563EB), const Color(0xFFE8EFFE));
+  static Skill get writing => _of('Writing', const Color(0xFF0F8C7E), const Color(0xFFE3F5F2));
+  static Skill get grammar => _of('Grammar', const Color(0xFFD6336C), const Color(0xFFFDE8EF));
+  static Skill get vocabulary => _of('Vocabulary', const Color(0xFF2563EB), const Color(0xFFE8EFFE));
+
+  /// In dark, the skill colour washed over the surface instead of the pale tint.
+  static Skill _of(String label, Color color, Color tint) =>
+      Skill(label, color, AppColors.dark ? Color.alphaBlend(color.withValues(alpha: 0.2), AppColors.surface) : tint);
+
+  /// The chip for the server's skill name; a neutral one for e.g. "All skills".
+  static Skill named(String name) => switch (name.toLowerCase()) {
+    'speaking' => speaking,
+    'listening' => listening,
+    'writing' => writing,
+    'grammar' => grammar,
+    'vocabulary' => vocabulary,
+    _ => Skill(name, AppColors.muted, AppColors.divider),
+  };
 }
 
 @immutable
@@ -46,24 +62,43 @@ class PlannedLesson {
   final List<Skill> skills;
 }
 
-abstract final class DemoWeek {
-  static const days = [
-    PathDay(1, DayStatus.done),
-    PathDay(2, DayStatus.done),
-    PathDay(3, DayStatus.done, semantic: 'progress check done'),
-    PathDay(4, DayStatus.today),
-    PathDay(5, DayStatus.locked, semantic: 'tomorrow, locked'),
-    PathDay(6, DayStatus.locked),
-    PathDay(7, DayStatus.test, semantic: 'weekly test, locked'),
+/// Week 1 of a built plan. The server doesn't record finished lessons yet,
+/// so the first day is always today.
+@immutable
+class PlanWeek {
+  const PlanWeek(this.plan);
+
+  final BuiltPlan plan;
+
+  int get today => 1;
+  int get doneCount => 0;
+
+  List<PathDay> get days => [
+    for (final (i, d) in plan.days.indexed)
+      PathDay(
+        i + 1,
+        i == 0
+            ? DayStatus.today
+            : d.kind == 'weekly_test'
+            ? DayStatus.test
+            : DayStatus.locked,
+        semantic: i == 1 && d.kind != 'weekly_test' ? 'tomorrow, locked' : null,
+      ),
   ];
 
-  static const today = 4;
-  static const doneCount = 3;
+  PlannedLesson? _lesson(int i) {
+    if (i >= plan.days.length) return null;
+    final d = plan.days[i];
+    return PlannedLesson(
+      day: i + 1,
+      title: d.title,
+      minutes: d.minutes,
+      skills: [if (d.skill case final s? when s.isNotEmpty) Skill.named(s)],
+    );
+  }
 
-  static PlannedLesson get todayLesson =>
-      PlannedLesson(day: 4, title: 'Small talk before a meeting', minutes: 12, skills: [Skill.speaking, Skill.listening]);
-  static PlannedLesson get tomorrowLesson =>
-      PlannedLesson(day: 5, title: 'Polite follow-up emails', minutes: 14, skills: [Skill.writing, Skill.vocabulary]);
+  PlannedLesson? get todayLesson => _lesson(0);
+  PlannedLesson? get tomorrowLesson => _lesson(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -73,7 +108,7 @@ abstract final class DemoWeek {
 /// "D1 ... D7" circles: done (green check), today (violet number), locked
 /// (grey lock) and the weekly test (dashed gold trophy).
 class WeekStrip extends StatelessWidget {
-  const WeekStrip({super.key, this.days = DemoWeek.days});
+  const WeekStrip({super.key, required this.days});
 
   final List<PathDay> days;
 
@@ -122,7 +157,7 @@ class _DayDot extends StatelessWidget {
               fontSize: 12,
               height: 1.3,
               fontWeight: FontWeight.w900,
-              color: isToday ? AppColors.violet : AppColors.muted,
+              color: isToday ? AppColors.primaryInk : AppColors.muted,
             ),
           ),
         ],
@@ -151,16 +186,16 @@ class _DayDot extends StatelessWidget {
           height: size,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.violet,
+            color: AppColors.primary,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(color: AppColors.tint300, spreadRadius: 4),
-              BoxShadow(color: AppColors.violetEdge, offset: const Offset(0, 3)),
+              BoxShadow(color: AppColors.primaryEdge, offset: const Offset(0, 3)),
             ],
           ),
           child: Text(
             '${day.number}',
-            style: AppText.body.copyWith(fontSize: 16, height: 1, fontWeight: FontWeight.w900, color: Colors.white),
+            style: AppText.body.copyWith(fontSize: 16, height: 1, fontWeight: FontWeight.w900, color: AppColors.onBrand),
           ),
         );
       case DayStatus.locked:
@@ -205,7 +240,7 @@ class TomorrowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final eyebrow = compact ? 'TOMORROW · OPENS AT MIDNIGHT' : 'DAY ${lesson.day} · TOMORROW';
+    final eyebrow = compact ? 'Tomorrow · Opens at midnight' : 'DAY ${lesson.day} · TOMORROW';
     return Semantics(
       container: true,
       label: 'Tomorrow, locked: ${lesson.title}',

@@ -3,7 +3,7 @@ abstract final class Routes {
   static const splash = '/'; // Main
   static const welcome = '/welcome/:page'; // Welcome/2/3
   static const name = '/name'; // Name
-  static const mode = '/mode'; // ChooseMode
+  static const language = '/language'; // Language
   static const levelCheck = '/level-check'; // DiagIntro
   static const checkGrammar = '/level-check/grammar'; // DiagGrammar
   static const checkListening = '/level-check/listening'; // DiagListening
@@ -32,15 +32,17 @@ abstract final class Routes {
   static const lessonFeedback = '/lesson/feedback'; // LessonFeedback
   static const lessonComplete = '/lesson/complete'; // LessonComplete
   static const vocabulary = '/resources/vocabulary'; // Vocabulary
-  static const grammarRules = '/resources/grammar'; // GrammarRules
+  static const saved = '/resources/saved'; // Saved words and phrases
+  static const mistakes = '/resources/mistakes'; // Review mistakes
   static const phrases = '/resources/phrases'; // Phrases
-  static const achievements = '/achievements'; // Achievements
+  static const notifications = '/notifications'; // opened from the bell on Home
+  static const polish = '/practice/polish'; // Polish a message
+  static const situation = '/practice/situation/:id'; // Situation practice
   static const settings = '/settings'; // Settings
   static const weeklyReview = '/weekly-review'; // WeeklyReview
   static const leagues = '/leagues'; // Leagues
   static const quests = '/quests'; // Quests
-  static const ieltsHub = '/ielts'; // IeltsHub
-  static const learningMode = '/learning-mode'; // LearningPrefs
 
   static String welcomePage(int page) => '/welcome/$page';
+  static String situationPage(String id) => '/practice/situation/$id';
 }

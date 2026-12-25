@@ -6,8 +6,8 @@ import 'app_icon.dart';
 
 enum ChunkyStyle { primary, yellow, outline, white, danger }
 
-/// The chunky 3D button from the design: 56 high, radius 16, and a solid
-/// 4px "edge" under it that the button presses into.
+/// The app's button: 56 high, radius 12. The primary and yellow styles keep
+/// a 3px edge they press into; the others are flat with a 1.5px border.
 class ChunkyButton extends StatefulWidget {
   const ChunkyButton({
     super.key,
@@ -19,6 +19,7 @@ class ChunkyButton extends StatefulWidget {
     this.expand = true,
     this.fontSize = 16,
     this.iconOnly = false,
+    this.trailing,
   });
 
   final String label;
@@ -34,6 +35,9 @@ class ChunkyButton extends StatefulWidget {
   /// A square button showing just [icon]; [label] is still read out.
   final bool iconOnly;
 
+  /// An icon after the label (for example a forward arrow).
+  final Widget? trailing;
+
   @override
   State<ChunkyButton> createState() => _ChunkyButtonState();
 }
@@ -42,36 +46,59 @@ class _ChunkyButtonState extends State<ChunkyButton> {
   bool _down = false;
 
   ({Color bg, Color edge, Color fg, Color? border}) get _colors {
-    if (widget.onPressed == null) {
-      return (
-        bg: AppColors.locked,
-        edge: AppColors.dark ? const Color(0xFF1F1C38) : const Color(0xFFD9D6E4),
-        fg: AppColors.faint,
-        border: null,
-      );
-    }
     return switch (widget.style) {
-      ChunkyStyle.primary => (bg: AppColors.violet, edge: AppColors.violetEdge, fg: Colors.white, border: null),
+      ChunkyStyle.primary => (bg: AppColors.primary, edge: AppColors.primaryEdge, fg: AppColors.onBrand, border: null),
       ChunkyStyle.yellow => (bg: AppColors.yellow, edge: AppColors.yellowEdge, fg: AppColors.ink, border: null),
-      ChunkyStyle.outline => (bg: AppColors.surface, edge: AppColors.border, fg: AppColors.violet, border: AppColors.border),
-      ChunkyStyle.white => (bg: AppColors.surface, edge: AppColors.tint300, fg: AppColors.violet, border: null),
-      ChunkyStyle.danger => (
-        bg: AppColors.surface,
-        edge: AppColors.soft(const Color(0xFFF7C9CB)),
-        fg: AppColors.red,
-        border: AppColors.soft(const Color(0xFFF7C9CB)),
-      ),
+      ChunkyStyle.outline => (bg: AppColors.surface, edge: Colors.transparent, fg: AppColors.ink, border: AppColors.border),
+      ChunkyStyle.white => (bg: AppColors.surface, edge: Colors.transparent, fg: AppColors.ink, border: AppColors.border),
+      ChunkyStyle.danger => (bg: AppColors.surface, edge: Colors.transparent, fg: AppColors.red, border: AppColors.border),
     };
   }
 
+  /// Every button carries an icon. Callers can pass [ChunkyButton.trailing];
+  /// otherwise the icon comes from the label, so the same words always get
+  /// the same icon.
+  static String? _iconFor(String label) {
+    if (label.startsWith('Start week')) return AppIconPaths.forward;
+    return switch (label) {
+      'Continue' || "Let's go" || "Let's finish" || 'Keep learning' => AppIconPaths.forward,
+      'Get started' || 'Start' || 'Start the check' || 'Build my plan' => AppIconPaths.launch,
+      'Check' || 'Verify' || 'Done' || 'Save' || 'Save changes' || 'Save my plan' => AppIconPaths.check,
+      'Take check' || 'Retake check' || 'Finish the check' => AppIconPaths.target,
+      'Starting…' || 'Scoring…' => AppIconPaths.hourglass,
+      'Turn on reminders' => AppIconPaths.bell,
+      'Try again' => AppIconPaths.review,
+      'Send code' => AppIconPaths.chat,
+      'Quit' => AppIconPaths.close,
+      'Practise with flashcards' => AppIconPaths.book,
+      'Not sure' => AppIconPaths.help,
+      _ => null,
+    };
+  }
+
+  /// Back points the other way, so its icon goes before the label.
+  bool get _leads => widget.label == 'Back';
+
+  Widget? _autoIcon(Color fg) {
+    final path = widget.label == 'Back' ? AppIconPaths.back : _iconFor(widget.label);
+    return path == null ? null : AppIcon(path, size: 22, color: fg, tone: fg.withValues(alpha: 0.28), strokeWidth: 2.2);
+  }
+
+  Widget? _leading(Color fg) => widget.icon ?? (widget.trailing == null && _leads ? _autoIcon(fg) : null);
+
+  Widget? _trailing(Color fg) => widget.trailing ?? (widget.icon == null && !_leads ? _autoIcon(fg) : null);
+
   @override
   Widget build(BuildContext context) {
-    final c = _colors;
     final enabled = widget.onPressed != null;
+    // Disabled keeps the style's colours, faded and without the edge.
+    final c = enabled ? _colors : (bg: _colors.bg, edge: Colors.transparent, fg: _colors.fg, border: _colors.border);
     final press = _down && enabled;
     final label = Text(
-      widget.label.toUpperCase(),
+      widget.label,
       style: AppText.button.copyWith(color: c.fg, fontSize: widget.fontSize),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
     return Semantics(
       button: true,
@@ -88,24 +115,41 @@ class _ChunkyButtonState extends State<ChunkyButton> {
           mouseCursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
           actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onPressed?.call())},
           child: SizedBox(
-            height: widget.height + 4,
+            height: widget.height + 3,
             width: widget.iconOnly ? widget.height : (widget.expand ? double.infinity : null),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 70),
-              margin: EdgeInsets.only(top: press ? 4 : 0, bottom: press ? 0 : 4),
-              padding: EdgeInsets.symmetric(horizontal: widget.iconOnly ? 0 : 20),
-              decoration: BoxDecoration(
-                color: c.bg,
-                borderRadius: BorderRadius.circular(AppSpace.radiusButton),
-                border: c.border == null ? null : Border.all(color: c.border!, width: 2),
-                boxShadow: press ? const [] : [BoxShadow(color: c.edge, offset: const Offset(0, 4))],
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 160),
+              opacity: enabled ? 1 : 0.45,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 70),
+                margin: EdgeInsets.only(top: press ? 3 : 0, bottom: press ? 0 : 3),
+                padding: EdgeInsets.symmetric(horizontal: widget.iconOnly ? 0 : 20),
+                decoration: BoxDecoration(
+                  color: c.bg,
+                  borderRadius: BorderRadius.circular(AppSpace.radiusButton),
+                  border: c.border == null ? null : Border.all(color: c.border!, width: 1.5),
+                  boxShadow: press || c.edge == Colors.transparent ? const [] : [BoxShadow(color: c.edge, offset: const Offset(0, 3))],
+                ),
+                alignment: Alignment.center,
+                child: widget.iconOnly
+                    ? widget.icon
+                    : LayoutBuilder(
+                        builder: (context, box) {
+                          // Narrow buttons keep the words and drop the icon.
+                          final roomy = box.maxWidth >= 150;
+                          final lead = _leading(c.fg);
+                          final trail = _trailing(c.fg);
+                          return Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (lead != null && (roomy || widget.icon != null)) ...[lead, const SizedBox(width: 8)],
+                              Flexible(child: label),
+                              if (trail != null && (roomy || widget.trailing != null)) ...[const SizedBox(width: 10), trail],
+                            ],
+                          );
+                        },
+                      ),
               ),
-              alignment: Alignment.center,
-              child: widget.iconOnly
-                  ? widget.icon
-                  : widget.icon == null
-                  ? label
-                  : Row(mainAxisSize: MainAxisSize.min, children: [widget.icon!, const SizedBox(width: 8), label]),
             ),
           ),
         ),
@@ -127,6 +171,6 @@ class ChunkyBackButton extends StatelessWidget {
     onPressed: onPressed,
     style: ChunkyStyle.outline,
     iconOnly: true,
-    icon: AppIcon(AppIconPaths.back, size: 24, color: AppColors.violet, strokeWidth: 2.8),
+    icon: AppIcon(AppIconPaths.back, size: 22, color: AppColors.ink, strokeWidth: 2.4),
   );
 }

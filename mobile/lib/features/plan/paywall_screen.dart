@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -5,42 +7,41 @@ import '../../core/widgets/widgets.dart';
 import '../auth/flow_layout.dart';
 
 /// A plan on the paywall. Prices are not set yet: [price] stays null until
-/// the founder decides them, and the card shows a placeholder.
+/// the founder decides them, and the card shows a dash.
 class PlusPlan {
-  const PlusPlan({required this.id, required this.name, required this.period, this.price, this.note, this.badge});
+  const PlusPlan({required this.id, required this.name, required this.blurb, this.price, this.was, this.badge});
 
   final String id;
   final String name;
+  final String blurb;
 
-  /// What the price is per, e.g. "week".
-  final String period;
-
-  /// Display price such as "৳99", or null while prices are undecided.
+  /// Display price such as "৳499", or null while prices are undecided.
   final String? price;
 
-  /// Small line under the card, e.g. how it's billed.
-  final String? note;
+  /// Struck-through full price next to a discounted one.
+  final String? was;
 
   /// Corner badge, e.g. "Best value".
   final String? badge;
 }
 
-// TODO(pricing): set prices and billing periods; nothing charges yet.
+// TODO(pricing): set prices; nothing charges yet.
 const plusPlans = [
-  PlusPlan(id: 'yearly', name: 'Yearly', period: 'week', note: 'Billed once a year', badge: 'Best value'),
-  PlusPlan(id: 'weekly', name: 'Weekly', period: 'week', note: 'Billed every week'),
+  PlusPlan(id: 'month', name: '1 month', blurb: 'Try every feature'),
+  PlusPlan(id: 'quarter', name: '3 months', blurb: 'Build a daily habit'),
+  PlusPlan(id: 'year', name: '12 months', blurb: 'Speak with confidence at work', badge: 'Best value'),
 ];
 
-/// What Plus adds. TODO(product): confirm which features are Plus-only.
+/// What Plus adds: (icon, title, detail). TODO(product): confirm which features are Plus-only.
 const _perks = [
-  (AppIconPaths.mic, Color(0xFFE8590C), 'Speaking feedback on every answer'),
-  (AppIconPaths.edit, Color(0xFF0F8C7E), 'Your writing reviewed in detail'),
-  (AppIconPaths.adapt, Color(0xFF6C47FF), 'A plan that adapts every week'),
-  (AppIconPaths.target, Color(0xFFD6336C), 'Full mock tests and band estimates'),
+  (AppIconPaths.mic, 'Feedback', 'On every answer you record'),
+  (AppIconPaths.edit, 'Writing reviews', 'Fixes for your emails'),
+  (AppIconPaths.adapt, 'Adaptive plan', 'Changes as you improve'),
+  (AppIconPaths.brief, 'Interviews', 'Mock interviews and meetings'),
 ];
 
 /// Board "Paywall": LearNerd Plus, shown right after sign-in. The close
-/// button and "Not now" go to Home on the free plan.
+/// button and back go to Home on the free plan.
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
 
@@ -49,7 +50,8 @@ class PaywallScreen extends StatefulWidget {
 }
 
 class _PaywallScreenState extends State<PaywallScreen> {
-  String _picked = plusPlans.first.id;
+  String _picked = plusPlans[1].id;
+  bool _showPerks = true;
 
   void _skip() => context.go(Routes.home);
 
@@ -60,136 +62,246 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final plan = plusPlans.firstWhere((p) => p.id == _picked);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _skip();
       },
-      child: FlowScaffold(
-        top: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 8, 10, 0),
-          child: Row(
+      child: Scaffold(
+        body: PhoneFrame(
+          child: Column(
             children: [
-              const Spacer(),
-              IconButton(
-                tooltip: 'Not now',
-                onPressed: _skip,
-                style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
-                icon: AppIcon(AppIconPaths.close, size: 22, color: AppColors.muted, strokeWidth: 2.8),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Hero(onClose: _skip),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 4, AppSpace.screenX, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                'Speak English at work with confidence',
+                                textAlign: TextAlign.center,
+                                style: AppText.h1.copyWith(fontSize: 24, height: 1.2),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Feedback on every answer and a plan that keeps up with you.',
+                              textAlign: TextAlign.center,
+                              style: AppText.small.copyWith(fontSize: 15),
+                            ),
+                            const SizedBox(height: 10),
+                            Center(
+                              child: TextButton(
+                                onPressed: () => setState(() => _showPerks = !_showPerks),
+                                style: TextButton.styleFrom(foregroundColor: AppColors.muted, minimumSize: const Size(44, 40)),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text("What's included", style: AppText.small.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
+                                    const SizedBox(width: 4),
+                                    AnimatedRotation(
+                                      turns: _showPerks ? 0.5 : 0,
+                                      duration: const Duration(milliseconds: 180),
+                                      child: AppIcon(AppIconPaths.chevDown, size: 16, color: AppColors.muted, strokeWidth: 2.4),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 220),
+                              curve: Curves.easeOut,
+                              alignment: Alignment.topCenter,
+                              child: _showPerks
+                                  ? Padding(padding: const EdgeInsets.only(top: 6, bottom: 16), child: _PerkGrid())
+                                  : const SizedBox(width: double.infinity, height: 8),
+                            ),
+                            for (final p in plusPlans) ...[
+                              _PlanCard(plan: p, selected: p.id == _picked, onTap: () => setState(() => _picked = p.id)),
+                              const SizedBox(height: 12),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 8, AppSpace.screenX, 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _GetPlusButton(onPressed: _continue),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text('Cancel anytime', style: AppText.small.copyWith(fontSize: 13)),
+                          const SizedBox(width: 6),
+                          // TODO(billing): restore an earlier purchase from the store.
+                          FlowTextLink('Restore', fontSize: 13, onPressed: () {}, semanticLabel: 'Restore purchase'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        crossAxisAlignment: CrossAxisAlignment.center,
-        bodyPadding: const EdgeInsets.fromLTRB(AppSpace.screenX, 0, AppSpace.screenX, 16),
-        bottom: [
-          ChunkyButton(label: 'Continue', onPressed: _continue),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Text(
-                  plan.note == null ? 'Cancel anytime' : '${plan.note} · Cancel anytime',
-                  style: AppText.small.copyWith(fontSize: 13),
+      ),
+    );
+  }
+}
+
+/// Violet glow with a big yellow "Plus", a ribbon stroke and the close button.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.onClose});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return SizedBox(
+      height: 230 + top,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [AppColors.heroDeep, AppColors.hero.withValues(alpha: 0.55), AppColors.background.withValues(alpha: 0)],
+                  stops: const [0, 0.55, 1],
                 ),
               ),
-              const SizedBox(width: 6),
-              // TODO(billing): restore an earlier purchase from the store.
-              FlowTextLink('Restore', fontSize: 13, onPressed: () {}, semanticLabel: 'Restore purchase'),
-            ],
-          ),
-        ],
-        children: [
-          SizedBox(
-            height: 132,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.bottomCenter,
-              children: [
-                const Sora(mood: SoraMood.excited, width: 96, height: 132, label: 'Sora cheering'),
-                Positioned(
-                  right: -54,
-                  bottom: 18,
-                  child: Transform.rotate(
-                    angle: 0.12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AppColors.yellow,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: const [BoxShadow(color: AppColors.yellowEdge, offset: Offset(0, 3))],
-                      ),
-                      child: Text(
-                        'PLUS',
-                        style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.4, color: const Color(0xFF5A3B00)),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
-          const SizedBox(height: 14),
-          Semantics(
-            header: true,
-            child: Text.rich(
-              TextSpan(
+          const Positioned.fill(
+            child: ExcludeSemantics(child: CustomPaint(painter: _Ribbon())),
+          ),
+          Positioned(
+            left: AppSpace.screenX,
+            top: top + 40,
+            child: Semantics(
+              label: 'LearNerd Plus',
+              excludeSemantics: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const TextSpan(text: 'Learn faster with\n'),
-                  TextSpan(
-                    text: 'LearNerd Plus',
-                    style: TextStyle(color: AppColors.violet),
-                  ),
+                  Text('LearNerd', style: AppText.title.copyWith(color: Colors.white.withValues(alpha: 0.85), fontSize: 20)),
+                  Text('Plus', style: AppText.display.copyWith(color: AppColors.yellow, fontSize: 84, height: 1, letterSpacing: -2)),
                 ],
               ),
-              textAlign: TextAlign.center,
-              style: AppText.h1.copyWith(fontSize: 28, height: 1.2),
             ),
           ),
-          const SizedBox(height: 18),
-          AppCard(
-            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-            child: Column(
-              children: [
-                for (final (icon, color, label) in _perks)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 34,
-                          height: 34,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: color.withValues(alpha: AppColors.dark ? 0.22 : 0.12),
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                          child: AppIcon(icon, size: 19, color: AppColors.readable(color), strokeWidth: 2.3),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(label, style: AppText.body.copyWith(fontSize: 15.5, fontWeight: FontWeight.w800)),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+          Positioned(
+            right: 12,
+            top: top + 10,
+            child: Material(
+              color: Colors.white.withValues(alpha: 0.16),
+              shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: 'Not now',
+                onPressed: onClose,
+                style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+                icon: const AppIcon(AppIconPaths.close, size: 20, color: Colors.white, strokeWidth: 2.6),
+              ),
             ),
-          ),
-          const SizedBox(height: 18),
-          for (final p in plusPlans) ...[
-            _PlanCard(plan: p, selected: p.id == _picked, onTap: () => setState(() => _picked = p.id)),
-            const SizedBox(height: 10),
-          ],
-          const SizedBox(height: 2),
-          TextButton(
-            onPressed: _skip,
-            child: Text('NOT NOW', style: AppText.button.copyWith(fontSize: 14, color: AppColors.muted)),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A loose looping ribbon on the right of the hero.
+class _Ribbon extends CustomPainter {
+  const _Ribbon();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(w * 0.52, h * 0.82)
+      ..cubicTo(w * 0.62, h * 0.55, w * 0.70, h * 0.62, w * 0.66, h * 0.40)
+      ..cubicTo(w * 0.62, h * 0.18, w * 0.84, h * 0.10, w * 0.86, h * 0.30)
+      ..cubicTo(w * 0.88, h * 0.50, w * 0.70, h * 0.55, w * 0.78, h * 0.70)
+      ..cubicTo(w * 0.86, h * 0.84, w * 1.02, h * 0.62, w * 1.08, h * 0.48);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = math.max(16, w * 0.05)
+      ..shader = const LinearGradient(colors: [Color(0x339479FF), Color(0xCCFFC23D)]).createShader(Rect.fromLTWH(w * 0.5, 0, w * 0.5, h));
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_Ribbon oldDelegate) => false;
+}
+
+class _PerkGrid extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    Widget card((String, String, String) p) => Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpace.radiusCard),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AppIcon(p.$1, size: 18, color: AppColors.primaryInk, strokeWidth: 2.2),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  p.$2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body.copyWith(fontSize: 14, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(p.$3, maxLines: 2, style: AppText.small.copyWith(fontSize: 12, height: 1.25)),
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        for (var i = 0; i < _perks.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 10),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: card(_perks[i])),
+                const SizedBox(width: 10),
+                Expanded(child: card(_perks[i + 1])),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -203,13 +315,12 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bd = selected ? AppColors.violet : AppColors.border;
-    final price = plan.price == null ? 'Price to be set' : '${plan.price} / ${plan.period}';
+    final price = plan.price ?? '—';
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
       button: true,
-      label: '${plan.name} plan, $price${plan.badge == null ? '' : ', ${plan.badge}'}',
+      label: '${plan.name}, ${plan.blurb}, ${plan.price ?? 'price not set'}${plan.badge == null ? '' : ', ${plan.badge}'}',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -218,14 +329,12 @@ class _PlanCard extends StatelessWidget {
           children: [
             AnimatedContainer(
               duration: const Duration(milliseconds: 140),
-              constraints: const BoxConstraints(minHeight: 66),
-              margin: const EdgeInsets.only(bottom: 4),
+              constraints: const BoxConstraints(minHeight: 70),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: selected ? AppColors.soft(const Color(0xFFF4F1FF)) : AppColors.surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: bd, width: selected ? 2.5 : 2),
-                boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
+                color: selected ? AppColors.tint50 : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppSpace.radiusCard),
+                border: Border.all(color: selected ? AppColors.primaryInk : AppColors.border, width: selected ? 2 : 1),
               ),
               child: Row(
                 children: [
@@ -233,38 +342,62 @@ class _PlanCard extends StatelessWidget {
                     duration: const Duration(milliseconds: 140),
                     width: 24,
                     height: 24,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: selected ? AppColors.violet : AppColors.tint300, width: selected ? 7 : 2.5),
+                      border: Border.all(color: selected ? AppColors.primaryInk : AppColors.faint, width: 2),
+                    ),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 140),
+                      width: selected ? 12 : 0,
+                      height: selected ? 12 : 0,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primaryInk),
                     ),
                   ),
                   const SizedBox(width: 14),
-                  Text(plan.name.toUpperCase(), style: AppText.button.copyWith(fontSize: 16, color: AppColors.ink)),
-                  const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      price,
-                      textAlign: TextAlign.right,
-                      style: AppText.body.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: plan.price == null ? AppColors.faint : (selected ? AppColors.violet : AppColors.ink),
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${plan.name} Plus', style: AppText.body.copyWith(fontSize: 16, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 2),
+                        Text(plan.blurb, style: AppText.small.copyWith(fontSize: 13)),
+                      ],
                     ),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        price,
+                        style: AppText.body.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: plan.price == null ? AppColors.faint : AppColors.ink,
+                        ),
+                      ),
+                      if (plan.was != null)
+                        Text(plan.was!, style: AppText.small.copyWith(fontSize: 12, decoration: TextDecoration.lineThrough)),
+                    ],
                   ),
                 ],
               ),
             ),
             if (plan.badge != null)
               Positioned(
-                top: -10,
-                right: 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                  decoration: BoxDecoration(color: AppColors.violet, borderRadius: BorderRadius.circular(8)),
-                  child: Text(
-                    plan.badge!.toUpperCase(),
-                    style: AppText.eyebrow.copyWith(fontSize: 11, letterSpacing: 1, color: Colors.white),
+                top: -11,
+                right: 14,
+                child: Transform.rotate(
+                  angle: -0.05,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: AppColors.yellow, borderRadius: BorderRadius.circular(10)),
+                    child: Text(
+                      plan.badge!,
+                      style: AppText.small.copyWith(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFF5A3B00)),
+                    ),
                   ),
                 ),
               ),
@@ -273,4 +406,34 @@ class _PlanCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The big pill call to action.
+class _GetPlusButton extends StatelessWidget {
+  const _GetPlusButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    height: 58,
+    child: FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.yellow,
+        foregroundColor: const Color(0xFF3D2800),
+        shape: const StadiumBorder(),
+        textStyle: AppText.button.copyWith(fontSize: 17),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Get Plus'),
+          SizedBox(width: 10),
+          AppIcon(AppIconPaths.launch, size: 22, color: Color(0xFF3D2800), tone: Color(0x473D2800), strokeWidth: 2.2),
+        ],
+      ),
+    ),
+  );
 }

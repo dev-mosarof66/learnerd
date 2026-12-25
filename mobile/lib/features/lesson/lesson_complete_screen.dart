@@ -127,7 +127,7 @@ class LessonCompleteScreen extends ConsumerWidget {
                           onPressed: () => context.go(Routes.lessonQuestion),
                           style: TextButton.styleFrom(minimumSize: const Size(44, 44), foregroundColor: Colors.white),
                           child: Text(
-                            'REVIEW ANSWERS',
+                            'Review answers',
                             style: AppText.body.copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.6,

@@ -16,9 +16,9 @@ That starts five containers:
 | ---------- | --------------------------------------------------------------- | --------- |
 | `postgres` | PostgreSQL 16                                                   | 5433      |
 | `redis`    | Redis 7: queues, rate limits, sign-in code limits               | 6380      |
-| `migrate`  | Runs the migrations and seeds the level-check items, then exits | none      |
+| `migrate`  | Runs the migrations, seeds the level-check items and Resources content, then exits | none      |
 | `api`      | The REST API                                                    | 3000      |
-| `worker`   | BullMQ jobs: building plans, sending SMS codes, daily reminders | none      |
+| `worker`   | BullMQ jobs: building plans, sending SMS codes, daily reminders, nightly Resources picks | none      |
 
 The `api` and `worker` containers start after `migrate` finishes successfully.
 
@@ -61,6 +61,9 @@ logs, set `LOG_PRETTY=true` in `.env`.
 | `npm run typecheck`                     | Type-check the code and tests            |
 | `npm test`                              | Unit and in-process attack tests (Vitest) |
 | `npm run test:attack`                   | Attack simulation against the running stack |
+| `npm run audio:listening`               | Generate missing listening clips with Gemini TTS (`--force`, `--verify`, or clip codes) |
+| `npm run audio:review`                  | Gemini listens to every clip: voice, accent, pace, glitches, extra words |
+| `npm run audio:sora`                    | Generate Sora's bundled lines into `mobile/assets/audio/sora/` |
 
 ## API
 
@@ -77,7 +80,7 @@ preferences).
 
 | Route                       | Body                                   | Notes |
 | --------------------------- | -------------------------------------- | ----- |
-| `POST /guest`               | `{ displayName?, timezone? }`          | First screen. Returns tokens for a guest. |
+| `POST /guest`               | `{ displayName?, timezone?, explanationLanguage? }` | First screen. Returns tokens for a guest. |
 | `POST /sso/google`          | `{ idToken, guestToken? }`             | Needs `GOOGLE_CLIENT_IDS`, otherwise `503`. |
 | `POST /sso/apple`           | `{ idToken, guestToken? }`             | Needs `APPLE_CLIENT_IDS`, otherwise `503`. |
 | `POST /phone/start`         | `{ phone }` (E.164, e.g. `+8801…`)     | `202`. The worker log prints the code in development. |
@@ -91,32 +94,52 @@ Sign-in returns `{ accessToken, refreshToken, expiresIn, user, isNew }`.
 
 - If the identity is new, the guest becomes the account.
 - If the identity already has an account, the guest's level checks and plans
-  move into it, along with any modes, name and preferences the account
-  doesn't have. The guest is then deleted.
+  move into it, along with any modes and name the account doesn't have.
+  The guest's language and preferences replace the account's. The guest is
+  then deleted.
 
 ### Profile (`/profile`)
 
 - `GET` and `PATCH /`: `displayName`, `timezone` (IANA, e.g. `Asia/Dhaka`), `explanationLanguage`.
+
+`explanationLanguage` is the learner's own language (`bn` or `en`). Only
+languages in `AVAILABLE_LANGUAGES` (default `bn`) are accepted; others get
+`422 validation_failed`.
 - `GET` and `PATCH /preferences`: `interests`, `learningStyles`, `daysPerWeek`, `minutesPerDay`, `reminderTime` (`"HH:MM"`), `remindersEnabled`, `referralSource`.
 - `GET /modes`: started modes with their levels.
 - `GET /mode`: the active mode.
-- `PUT /mode` with `{ mode }`: switch the active mode.
+- `PUT /mode` with `{ mode }`: set the active mode. Only `professional` exists.
 
 ### Level check (`/assessments`)
 
-The server picks every item. The app never sees an answer key.
+The server picks and scores every item; the app never sees an answer key.
+Guests can take the check before signing in: `POST /` returns a `token`,
+sent as `X-Assessment-Token` on the session's other calls. The only mode is
+`professional`.
 
 | Route                            | Notes |
 | -------------------------------- | ----- |
-| `POST /`                         | `{ mode, beginner? }`. Makes the mode active. If a check is unfinished, returns it. `beginner: true` records an A1 result straight away. |
-| `POST /:id/next-item`            | `{ section, index, total, item }`, or `{ done: true }`. Asking again before answering returns the same item. |
+| `POST /`                         | Public. `{ mode, beginner? }` → `{ session, token }`. `beginner: true` records an A1 result straight away. |
+| `POST /:id/next-item`            | `{ section, index, total, item }`, or `{ done: true }`. Listening items carry `audioUrl` when a recorded clip exists. |
 | `POST /:id/responses`            | `{ itemId, answer }`, where `answer` is one of `{choice}`, `{notSure:true}`, `{seconds}`, `{skip:true}` (speaking only) or `{text}` (writing). |
 | `POST /:id/pause`, `/:id/resume` | |
-| `POST /:id/complete`             | Gives section scores, the overall score, the level, a range and estimates for the other modes. Calling it twice is safe. |
-| `GET /:id`, `/:id/results`, `/history` | |
+| `POST /:id/complete`             | Section scores, overall score, level and range. Safe to repeat. |
+| `POST /:id/claim`                | Signed in. `{ token }` moves a guest check and its result to the account. `409 already_claimed` if another account has it. |
+| `GET /:id`, `/:id/results`, `/history` | `/history` needs sign-in. |
 
-There are 8 grammar items, 5 listening, 2 speaking (can be skipped) and 1
-writing task. Grammar and listening adapt to the learner, following doc §8.8.
+8 grammar items, 5 listening, 2 speaking (skippable) and 1 writing task, from
+a bank of 53 Professional English items. Grammar and listening adapt to the learner (doc §8.8).
+
+### Audio
+
+| Route                     | Notes |
+| ------------------------- | ----- |
+| `GET /audio/listening/<code>.mp3` | Recorded listening clips (`public/audio/listening`), cached for a week. |
+| `POST /api/v1/sora/greeting` | Public. `{ name }` (a first name only) → WAV of Sora saying "Great work, {name}!". Cached on disk in `var/tts-cache`, limited by `RATE_LIMIT_SORA_VOICE_PER_HOUR`. Needs `GEMINI_API_KEY`. |
+
+Clips are made with Gemini TTS (`GEMINI_TTS_MODEL`). Gemini appends a short
+full-volume beep to each clip; `cleanSpeech` cuts it off. Voices per clip are
+in `src/database/seeds/listening-voices.ts`; scripts in `.docs/listening-scripts.md`.
 
 ### Plans (`/learning-plans`)
 
@@ -127,6 +150,51 @@ writing task. Grammar and listening adapt to the learner, following doc §8.8.
 | `GET /:id`, `/:id/activities`, `/history` | |
 | `POST /:id/confirm`          | Makes a `ready` plan active. |
 | `POST /:id/recalculate`      | Builds a new version from the current level and schedule. |
+
+### Home (`/home`)
+
+Guests too.
+
+| Route | Answer |
+| --- | --- |
+| `GET /recommendations` | `{ skills, focus, levelLabel, nextCheckInDays, items }`. `skills` is the latest check's `{ grammar, listening, speaking, writing }` (0..100, null if skipped), or null before any check. `focus` is the lowest skill (null if none, or all within 5 points). `nextCheckInDays` counts to 28 days after the latest check. `items` (up to 4): `{ id, kind, title, reason, situation, route }`, `kind` one of `situation`, `lesson`, `phrase`, `polish`, `check`. Rules are in `services/recommendation-rules.ts`. |
+
+### Practice (`/practice`)
+
+Guests too.
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `POST /polish` | `{ text, tone? }`, text 1..1500 chars, tone `polite` (default), `direct` or `friendly` | `{ polished, changes: [{ before, after, why }] }`, at most 6 changes. Changes are kept for `GET /resources/mistakes`. `503 ai_unavailable` when Gemini is off or fails. Limited by `RATE_LIMIT_POLISH_PER_HOUR` per learner. |
+| `GET /situations` | | `[{ id, title, blurb }]` for `meeting`, `interview`, `client_email`, `presentation`, `phone_call`, `small_talk`. |
+| `GET /situations/:id` | | `{ id, title, intro, phrases: [{ phrase, meaning, bangla }], dialogue: [{ speaker, line }] }`. Written by Gemini at the learner's level (B1 before any check), cached in Redis for 7 days per situation and level. Without Gemini, a fixed pack. Unknown id: `404`. |
+
+### Resources (`/resources`)
+
+Guests too. Content is in `database/seeds/resources.ts`, upserted on every migrate. Ids are `word:<slug>` and `phrase:<slug>`. A word is `{ id, word, ipa, partOfSpeech, meaning, bangla, example, topic, saved }`; a phrase is `{ id, phrase, meaning, bangla, example, usage, kind, topic, saved }`, `usage` one of `casual`, `work`, `both` and `kind` one of `daily`, `idioms`, `verbs`. Topics: Meetings, Email, Interviews, Presentations, Phone calls, Small talk, Negotiation, Office life.
+
+| Route | Answer |
+| --- | --- |
+| `GET /` | `{ wordOfTheDay, phraseOfTheDay, todayPick, picks, counts: { words, daily, idioms, verbs, mistakes, saved }, topics }`. Word and phrase of the day change at midnight in `DAILY_PICKS_TZ` (the phrase is a `daily` one). `todayPick` is `{ type, word, phrase, mistake }`, `type` one of `word`, `phrase`, `mistake`, with the matching object filled and the others null. It is stored per learner per day in `daily_picks`: the worker's `daily-picks` job writes it for every signed-in learner at `DAILY_PICKS_CRON` (default `0 2 * * *`) in `DAILY_PICKS_TZ` (default `Asia/Dhaka`) and prunes rows older than 30 days. A learner the job hasn't reached yet (guests, new sign-ups) gets one decided on first request. The rule is `decideDailyPick` in `services/daily-pick.service.ts`. If the stored item is gone, the word of the day is shown. `picks` (up to 3): `{ id, title, reason, topic, target }`, `target` `words` or `phrases`, mapped from the home recommendations in `services/resource-rules.ts` and filled with other topics. |
+| `GET /words?topic=&q=&saved=1` | Words; `meta.total`. `q` matches word or meaning. Unknown topic: `422`. |
+| `GET /phrases?kind=&topic=&q=&saved=1` | Phrases; `meta.total`. |
+| `PUT /saved/:id`, `DELETE /saved/:id` | `{ id, saved }`. Safe to repeat. Bad id format: `422`; unknown id: `404`. |
+| `GET /mistakes` | `[{ id, source, before, after, why, createdAt }]`, newest 100; `meta.total`. `source` is `polish` for now. |
+
+### Notification inbox (`/notifications`)
+
+Signed-in learners only.
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `GET /` | | `{ unread, items: [{ id, type, title, body, read, createdAt }] }`, newest 50. `type` is `welcome`, `plan_ready` or `daily_reminder`. |
+| `POST /:id/read` | | 204. Marks one entry read. |
+| `DELETE /:id` | | 204. Hides one entry for good. |
+| `POST /devices` | `{ token, platform }` | `{ pushEnabled }`. Call on every launch and when the FCM token changes. |
+| `POST /devices/remove` | `{ token }` | 204. Call before logging out. |
+| `POST /test` | | `{ pushed }`. Temporary, and `404` in production. Adds a test entry and pushes it; `pushed` is false when push is off or no phone is registered. |
+
+Each entry is also pushed through Firebase when `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL` and `FCM_PRIVATE_KEY` are set.
 
 ### Notifications (`/notification-preferences`)
 
@@ -173,6 +241,7 @@ Middleware order in `app.ts`. Cheap rejections come first:
 | Body limit | Huge payloads | 100 KB, then `413` |
 | Auth rate limit | Sign-in and refresh brute force | 60 per 15 min |
 | SMS rate limit | SMS cost abuse, on top of the per-number limits (30 s cooldown, 5 an hour) | 10 an hour |
+| Polish rate limit | Gemini cost abuse on `/practice/polish`, per learner | 30 an hour |
 | `/health` limit and 2 s cache | Using health checks to hammer the database (Docker's own checks are exempt) | 60 a minute |
 | Validation (zod, strict) | Unknown fields, bad values | `422` |
 
@@ -229,12 +298,11 @@ docker compose exec redis sh -c "redis-cli --scan --pattern 'rl:*' | xargs -r re
 ## Not built yet
 
 - Lessons, resources, progress and gamification (XP, streaks).
-- A real SMS provider. Only `log` exists, which is for development.
-- Push notifications. The reminder job only logs.
+- SMS goes through sms.net.bd (`SMS_PROVIDER=smsnetbd`); `log` prints codes for development.
 - Billing.
 - A real speaking score. For now it's based on recording length.
 - The full item bank. Only a starter set is seeded.
-- `/learning-path`, goals, and the notification inbox from doc §12.
+- `/learning-path`, and goals from doc §12.
 
 Before production, set `JWT_SECRET` and `OTP_SECRET`, plus a real
 `SMS_PROVIDER`. Without these, the server won't start.

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { MODES } from '../utils/levels';
+import { availableMode } from './common';
 
-export const startBody = z.object({ mode: z.enum(MODES), beginner: z.boolean().default(false) }).strict();
+export const startBody = z.object({ mode: availableMode, beginner: z.boolean().default(false) }).strict();
 
 export const sessionParams = z.object({ sessionId: z.uuid() });
 

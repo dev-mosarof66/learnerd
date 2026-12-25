@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -37,6 +38,32 @@ class ApiClient {
 
   Future<dynamic> post(String path, {Object? body, Map<String, String> headers = const {}}) =>
       _send('POST', path, body: body, headers: headers);
+
+  Future<dynamic> patch(String path, {Object? body, Map<String, String> headers = const {}}) =>
+      _send('PATCH', path, body: body, headers: headers);
+
+  Future<dynamic> put(String path, {Object? body, Map<String, String> headers = const {}}) =>
+      _send('PUT', path, body: body, headers: headers);
+
+  Future<dynamic> delete(String path, {Map<String, String> headers = const {}}) => _send('DELETE', path, headers: headers);
+
+  /// An absolute URL for a server path such as `/audio/listening/pr-l-01.mp3` (outside `/api/v1`).
+  Uri resolve(String path) {
+    final base = Uri.parse(baseUrl);
+    return path.startsWith('/') ? base.replace(path: path, query: null) : Uri.parse(path);
+  }
+
+  /// POSTs JSON and returns the raw response body (audio), or null on any failure.
+  Future<Uint8List?> postForBytes(String path, {Object? body, Duration timeout = _timeout}) async {
+    try {
+      final res = await _http
+          .post(Uri.parse('$baseUrl$path'), headers: {'content-type': 'application/json', 'accept': 'audio/*'}, body: jsonEncode(body))
+          .timeout(timeout);
+      return res.statusCode == 200 && res.bodyBytes.isNotEmpty ? res.bodyBytes : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<dynamic> _send(String method, String path, {Object? body, Map<String, String> headers = const {}}) async {
     final req = http.Request(method, Uri.parse('$baseUrl$path'))..headers.addAll({'accept': 'application/json', ...headers});

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/api_client.dart';
 import '../../core/services/speech.dart';
 import '../../core/widgets/widgets.dart';
 import 'level_check_api.dart';
@@ -57,17 +58,32 @@ class _ListeningCheckScreenState extends ConsumerState<ListeningCheckScreen> wit
     super.dispose();
   }
 
-  void _play({bool slow = false}) {
+  /// True while a recorded clip is loading, so a second tap doesn't spend another play.
+  bool _loading = false;
+
+  Future<void> _play({bool slow = false}) async {
     if (_progress.isAnimating) {
       _speech.stop();
       _progress.stop();
       setState(() {});
       return;
     }
-    if (_playsLeft == 0) return;
-    setState(() => _playsLeft--);
-    _speech.say(_clip.script, slow: slow);
-    _progress.duration = _length(slow: slow);
+    if (_playsLeft == 0 || _loading) return;
+    setState(() {
+      _playsLeft--;
+      _loading = true;
+    });
+    final clip = _clip;
+    final url = clip.audioUrl;
+    Duration? length;
+    if (url != null) {
+      length = await _speech.playUrl(ref.read(apiClientProvider).resolve(url).toString(), slow: slow, fallbackText: clip.script);
+    } else {
+      unawaited(_speech.say(clip.script, slow: slow));
+    }
+    if (!mounted) return;
+    setState(() => _loading = false);
+    _progress.duration = (length == null || length == Duration.zero) ? _length(slow: slow) : length;
     _progress.forward(from: 0);
   }
 
@@ -147,22 +163,22 @@ class _ListeningCheckScreenState extends ConsumerState<ListeningCheckScreen> wit
                         margin: const EdgeInsets.only(bottom: 4),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: canPlay ? AppColors.violet : AppColors.locked,
+                          color: canPlay ? AppColors.primary : AppColors.locked,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: canPlay ? AppColors.violetEdge : AppColors.soft(const Color(0xFFD9D6E4)),
+                              color: canPlay ? AppColors.primaryEdge : AppColors.soft(const Color(0xFFD9D6E4)),
                               offset: const Offset(0, 4),
                             ),
                           ],
                         ),
                         child: playing
-                            ? const AppIcon(AppIconPaths.pause, size: 26, color: Colors.white, fill: Colors.white, strokeWidth: 1)
+                            ? const AppIcon(AppIconPaths.pause, size: 26, color: AppColors.onBrand, fill: AppColors.onBrand, strokeWidth: 1)
                             : AppIcon(
                                 AppIconPaths.play,
                                 size: 26,
-                                color: canPlay ? Colors.white : AppColors.faint,
-                                fill: canPlay ? Colors.white : AppColors.faint,
+                                color: canPlay ? AppColors.onBrand : AppColors.faint,
+                                fill: canPlay ? AppColors.onBrand : AppColors.faint,
                                 strokeWidth: 1,
                               ),
                       ),
@@ -185,7 +201,7 @@ class _ListeningCheckScreenState extends ConsumerState<ListeningCheckScreen> wit
                                       height: _bars[i],
                                       margin: const EdgeInsets.only(right: 3),
                                       decoration: BoxDecoration(
-                                        color: i < played ? AppColors.violet : AppColors.tint300,
+                                        color: i < played ? AppColors.primary : AppColors.tint300,
                                         borderRadius: BorderRadius.circular(2),
                                       ),
                                     ),
@@ -218,10 +234,10 @@ class _ListeningCheckScreenState extends ConsumerState<ListeningCheckScreen> wit
                 height: 44,
                 child: OutlinedButton.icon(
                   onPressed: _playsLeft > 0 && !playing ? () => _play(slow: true) : null,
-                  icon: AppIcon(AppIconPaths.turtle, size: 18, color: AppColors.violet, strokeWidth: 2.4),
+                  icon: AppIcon(AppIconPaths.turtle, size: 18, color: AppColors.primaryInk, strokeWidth: 2.4),
                   label: Text(
-                    'PLAY SLOWER',
-                    style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+                    'Play slower',
+                    style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryInk),
                   ),
                   style: OutlinedButton.styleFrom(
                     backgroundColor: AppColors.background,

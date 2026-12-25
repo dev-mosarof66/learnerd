@@ -19,7 +19,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   else if (parser) e = new AppError(...parser);
   else {
     logger.error({ err, requestId: req.id }, 'Unhandled error');
-    e = new AppError(500, 'internal', 'Something went wrong on our side.');
+    e = new AppError(500, 'internal', 'Something went wrong. Please try again in a moment.');
   }
   if (res.headersSent) return;
   res.status(e.status).json({

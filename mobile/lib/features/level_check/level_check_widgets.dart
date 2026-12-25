@@ -112,10 +112,7 @@ class _LevelCheckFrameState extends ConsumerState<LevelCheckFrame> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          widget.eyebrow.toUpperCase(),
-                                          style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2),
-                                        ),
+                                        Text(widget.eyebrow, style: AppText.eyebrow.copyWith(fontSize: 13)),
                                         const SizedBox(height: 6),
                                         Semantics(header: true, child: Text(widget.title, style: AppText.h1)),
                                       ],
@@ -191,7 +188,7 @@ class OptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bd = selected ? AppColors.violet : AppColors.border;
+    final bd = selected ? AppColors.primaryEdge : AppColors.border;
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
@@ -205,10 +202,9 @@ class OptionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           alignment: center ? Alignment.center : Alignment.centerLeft,
           decoration: BoxDecoration(
-            color: selected ? AppColors.soft(const Color(0xFFF4F1FF)) : AppColors.surface,
+            color: selected ? AppColors.tint50 : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: bd, width: 2),
-            boxShadow: [BoxShadow(color: bd, offset: const Offset(0, 4))],
+            border: Border.all(color: bd, width: bd == AppColors.border ? 1.5 : 2),
           ),
           child: Text(
             label,
@@ -217,7 +213,7 @@ class OptionButton extends StatelessWidget {
               fontSize: 17,
               fontWeight: FontWeight.w800,
               height: 1.3,
-              color: selected ? AppColors.violetEdge : AppColors.ink,
+              color: selected ? AppColors.primaryEdge : AppColors.ink,
             ),
           ),
         ),
@@ -240,10 +236,10 @@ class LinkAction extends StatelessWidget {
     child: TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.violet,
+        foregroundColor: AppColors.primaryInk,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      child: Text(label.toUpperCase(), style: AppText.button.copyWith(fontSize: 15, color: AppColors.violet)),
+      child: Text(label, style: AppText.button.copyWith(fontSize: 15, color: AppColors.primaryInk)),
     ),
   );
 }

@@ -5,7 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'app_icon.dart';
 
-/// White card with the design's 2px border and radius 20.
+/// A flat card: surface fill, 1px border, radius 16.
 class AppCard extends StatelessWidget {
   AppCard({
     super.key,
@@ -24,7 +24,7 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color borderColor;
 
-  /// When set, draws a solid 4px "edge" under the card like the buttons.
+  /// Kept for callers; cards are flat and no longer draw an edge.
   final Color? edgeColor;
   final Color color;
   final double radius;
@@ -35,7 +35,7 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: borderColor, width: 2),
+      side: BorderSide(color: borderColor, width: borderColor == AppColors.border ? 1 : 1.5),
     );
     Widget card = Material(
       color: color,
@@ -48,15 +48,6 @@ class AppCard extends StatelessWidget {
               child: Padding(padding: padding, child: child),
             ),
     );
-    if (edgeColor != null) {
-      card = DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          boxShadow: [BoxShadow(color: edgeColor!, offset: const Offset(0, 4))],
-        ),
-        child: card,
-      );
-    }
     if (semanticLabel != null) card = Semantics(label: semanticLabel, button: onTap != null, child: card);
     return card;
   }
@@ -64,9 +55,9 @@ class AppCard extends StatelessWidget {
 
 /// Rounded progress bar.
 class AppProgressBar extends StatelessWidget {
-  AppProgressBar({super.key, required this.value, Color? color, Color? track, this.height = 10, this.label = 'Progress'})
-    : color = color ?? AppColors.violet,
-      track = track ?? AppColors.tint200;
+  AppProgressBar({super.key, required this.value, Color? color, Color? track, this.height = 8, this.label = 'Progress'})
+    : color = color ?? AppColors.primaryInk,
+      track = track ?? AppColors.locked;
 
   /// 0..1
   final double value;
@@ -104,7 +95,7 @@ class AppProgressBar extends StatelessWidget {
   }
 }
 
-/// Segmented progress used in the level check (done = violet, current = yellow).
+/// Segmented progress used in the level check (done and current filled).
 class SegmentedProgress extends StatelessWidget {
   const SegmentedProgress({super.key, required this.count, required this.current, this.label = 'Level check progress'});
 
@@ -124,10 +115,10 @@ class SegmentedProgress extends StatelessWidget {
           if (i > 1) const SizedBox(width: 6),
           Expanded(
             child: Container(
-              height: 10,
+              height: 6,
               decoration: BoxDecoration(
-                color: i < current ? AppColors.violet : (i == current ? AppColors.yellow : AppColors.tint200),
-                borderRadius: BorderRadius.circular(5),
+                color: i <= current ? AppColors.primaryInk : AppColors.locked,
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
           ),
@@ -137,10 +128,51 @@ class SegmentedProgress extends StatelessWidget {
   );
 }
 
-/// Top bar for onboarding and inner screens: back (or close), an optional
-/// progress bar or segments, and an optional trailing widget.
+/// Header of the five tabs: the learner's name and an optional widget on the
+/// right. Screens opened on top of a tab use [TopBar] with a title instead.
+class TabHeader extends StatelessWidget {
+  const TabHeader({super.key, required this.name, this.trailing});
+
+  final String name;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(AppSpace.screenX, 8, 18, 0),
+    child: SizedBox(
+      height: 48,
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(name.isEmpty ? 'Learner' : name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h1),
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+        ],
+      ),
+    ),
+  );
+}
+
+/// Top bar for onboarding and inner screens: back (or close), then the screen
+/// name, a progress bar or segments, and an optional trailing widget.
 class TopBar extends StatelessWidget {
-  const TopBar({super.key, this.onBack, this.progress, this.segments, this.steps, this.trailing, this.close = false, this.back = true});
+  const TopBar({
+    super.key,
+    this.title,
+    this.onBack,
+    this.progress,
+    this.segments,
+    this.steps,
+    this.trailing,
+    this.close = false,
+    this.back = true,
+  });
+
+  /// The screen's name, on screens opened from a tab.
+  final String? title;
 
   /// Defaults to popping the route.
   final VoidCallback? onBack;
@@ -178,14 +210,19 @@ class TopBar extends StatelessWidget {
                 icon: AppIcon(
                   close ? AppIconPaths.close : AppIconPaths.back,
                   size: close ? 22 : 24,
-                  color: close ? AppColors.muted : AppColors.violet,
-                  strokeWidth: 2.8,
+                  color: close ? AppColors.muted : AppColors.ink,
+                  strokeWidth: 2.4,
                 ),
               ),
               const SizedBox(width: 10),
             ],
             Expanded(
-              child: steps != null
+              child: title != null
+                  ? Semantics(
+                      header: true,
+                      child: Text(title!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h1.copyWith(fontSize: 22)),
+                    )
+                  : steps != null
                   ? SetupSteps(current: steps!)
                   : segments != null
                   ? SegmentedProgress(count: segments!.$1, current: segments!.$2)
@@ -202,11 +239,11 @@ class TopBar extends StatelessWidget {
 }
 
 /// Getting-started steps: Name, Mode, Level. Done steps show a tick, the
-/// current one is violet, later ones are pale.
+/// current one is filled, later ones are outlined.
 class SetupSteps extends StatelessWidget {
   const SetupSteps({super.key, required this.current});
 
-  static const labels = ['Name', 'Mode', 'Level'];
+  static const labels = ['Name', 'Language', 'Level'];
 
   /// 1-based.
   final int current;
@@ -217,23 +254,23 @@ class SetupSteps extends StatelessWidget {
       final done = i < current;
       final now = i == current;
       return Container(
-        width: 26,
-        height: 26,
+        width: 24,
+        height: 24,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: done ? AppColors.violet : (now ? AppColors.violet : AppColors.tint100),
-          border: now ? Border.all(color: AppColors.tint300, width: 3, strokeAlign: BorderSide.strokeAlignOutside) : null,
+          color: done || now ? AppColors.primaryInk : AppColors.surface,
+          border: done || now ? null : Border.all(color: AppColors.border, width: 1.5),
         ),
         child: done
-            ? const AppIcon(AppIconPaths.check, size: 14, color: Colors.white, strokeWidth: 3.4)
+            ? AppIcon(AppIconPaths.check, size: 13, color: AppColors.onBrand, strokeWidth: 3)
             : Text(
                 '$i',
                 style: AppText.small.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
                   height: 1,
-                  color: now ? Colors.white : AppColors.subtle,
+                  color: now ? AppColors.onBrand : AppColors.subtle,
                 ),
               ),
       );
@@ -252,10 +289,10 @@ class SetupSteps extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 11.5),
                   child: Container(
-                    height: 3,
+                    height: 2,
                     margin: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
-                      color: i <= current ? AppColors.violet : AppColors.tint200,
+                      color: i <= current ? AppColors.primaryInk : AppColors.border,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -271,8 +308,8 @@ class SetupSteps extends StatelessWidget {
                   style: AppText.small.copyWith(
                     fontSize: 11,
                     height: 1.1,
-                    fontWeight: FontWeight.w900,
-                    color: i <= current ? AppColors.violet : AppColors.subtle,
+                    fontWeight: FontWeight.w700,
+                    color: i == current ? AppColors.ink : AppColors.subtle,
                   ),
                 ),
               ],
@@ -284,8 +321,8 @@ class SetupSteps extends StatelessWidget {
   }
 }
 
-/// Onboarding-style title: optional eyebrow, a line in ink, an optional
-/// second line in violet, and an optional muted subtitle.
+/// Onboarding-style title: one or two lines in ink and an optional muted
+/// subtitle. [eyebrow] is accepted for older callers and not shown.
 class ScreenTitle extends StatelessWidget {
   const ScreenTitle({super.key, required this.line1, this.line2, this.sub, this.eyebrow, this.center = false, this.size = 30});
 
@@ -303,25 +340,12 @@ class ScreenTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: align,
       children: [
-        if (eyebrow != null) ...[
-          Text(eyebrow!.toUpperCase(), textAlign: ta, style: AppText.eyebrow.copyWith(fontSize: 13, letterSpacing: 1.2)),
-          const SizedBox(height: 10),
-        ],
         Semantics(
           header: true,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: line1),
-                if (line2 != null)
-                  TextSpan(
-                    text: '\n$line2',
-                    style: TextStyle(color: AppColors.violet),
-                  ),
-              ],
-            ),
+          child: Text(
+            line2 == null ? line1 : '$line1 $line2',
             textAlign: ta,
-            style: AppText.display.copyWith(fontSize: size),
+            style: AppText.display.copyWith(fontSize: size > 28 ? 28 : size),
           ),
         ),
         if (sub != null) ...[
@@ -331,7 +355,7 @@ class ScreenTitle extends StatelessWidget {
             child: Text(
               sub!,
               textAlign: ta,
-              style: AppText.body.copyWith(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600, color: AppColors.muted),
+              style: AppText.body.copyWith(fontSize: 15, height: 1.5, color: AppColors.muted),
             ),
           ),
         ],
@@ -340,7 +364,8 @@ class ScreenTitle extends StatelessWidget {
   }
 }
 
-/// Small coloured tag ("Speaking", "New", "Work").
+/// Small neutral tag ("Speaking", "New", "Work"). [color] and
+/// [background] are accepted for older callers; tags are always neutral.
 class TagChip extends StatelessWidget {
   const TagChip(this.text, {super.key, required this.color, required this.background});
 
@@ -351,15 +376,15 @@ class TagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(color: AppColors.soft(background), borderRadius: BorderRadius.circular(8)),
+    decoration: BoxDecoration(color: AppColors.locked, borderRadius: BorderRadius.circular(6)),
     child: Text(
       text,
-      style: AppText.small.copyWith(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.readable(color), height: 1.4),
+      style: AppText.small.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted, height: 1.4),
     ),
   );
 }
 
-/// Pill-style segmented tabs on a lavender track.
+/// Segmented tabs on a neutral track.
 class SegmentedTabs extends StatelessWidget {
   const SegmentedTabs({super.key, required this.labels, required this.selected, required this.onChanged});
 
@@ -371,7 +396,7 @@ class SegmentedTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.tint100, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: AppColors.locked, borderRadius: BorderRadius.circular(12)),
       child: Row(
         children: [
           for (var i = 0; i < labels.length; i++) ...[
@@ -388,12 +413,11 @@ class SegmentedTabs extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: i == selected ? AppColors.surface : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: i == selected ? [BoxShadow(color: AppColors.tint300, offset: const Offset(0, 2))] : null,
+                      borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
                       labels[i],
-                      style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: i == selected ? AppColors.violet : AppColors.muted),
+                      style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: i == selected ? AppColors.ink : AppColors.muted),
                     ),
                   ),
                 ),
@@ -425,7 +449,7 @@ class SectionHeader extends StatelessWidget {
           onPressed: onLink,
           style: TextButton.styleFrom(
             minimumSize: const Size(44, 44),
-            foregroundColor: AppColors.violet,
+            foregroundColor: AppColors.primaryInk,
             padding: const EdgeInsets.symmetric(horizontal: 4),
           ),
           child: Row(
@@ -433,9 +457,9 @@ class SectionHeader extends StatelessWidget {
             children: [
               Text(
                 linkLabel!,
-                style: AppText.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.violet),
+                style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.primaryInk),
               ),
-              AppIcon(AppIconPaths.chev, size: 16, color: AppColors.violet, strokeWidth: 2.8),
+              AppIcon(AppIconPaths.chev, size: 16, color: AppColors.primaryInk, strokeWidth: 2.4),
             ],
           ),
         ),
@@ -443,10 +467,12 @@ class SectionHeader extends StatelessWidget {
   );
 }
 
-/// A tinted square holding an icon (used in rows, tiles and cards).
+/// A plain line icon in a fixed box (used in rows, tiles and cards).
+/// [color] and [background] are accepted for older callers; icons are
+/// always drawn in the muted ink colour with no tile behind them.
 class IconBadge extends StatelessWidget {
   IconBadge(this.path, {super.key, Color? color, Color? background, this.size = 34, this.iconSize = 19, this.radius = 11})
-    : color = color ?? AppColors.violet,
+    : color = color ?? AppColors.primaryInk,
       background = background ?? AppColors.tint50;
 
   final String path;
@@ -461,8 +487,7 @@ class IconBadge extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(radius)),
-    child: AppIcon(path, size: iconSize, color: color, strokeWidth: 2.3),
+    child: AppIcon(path, size: iconSize, color: AppColors.muted, strokeWidth: 2),
   );
 }
 
@@ -477,7 +502,7 @@ class ListRow extends StatelessWidget {
     this.trailing,
     Color? iconColor,
     Color? iconBackground,
-  }) : iconColor = iconColor ?? AppColors.violet,
+  }) : iconColor = iconColor ?? AppColors.primaryInk,
        iconBackground = iconBackground ?? AppColors.tint50;
 
   final String icon;
@@ -502,15 +527,13 @@ class ListRow extends StatelessWidget {
             children: [
               IconBadge(icon, color: iconColor, background: iconBackground),
               const SizedBox(width: 12),
-              Expanded(
-                child: Text(label, style: AppText.body.copyWith(fontWeight: FontWeight.w800)),
-              ),
+              Expanded(child: Text(label, style: AppText.body)),
               if (trailing != null)
                 trailing!
               else ...[
-                if (value != null) Text(value!, style: AppText.small.copyWith(fontWeight: FontWeight.w800)),
+                if (value != null) Text(value!, style: AppText.small),
                 const SizedBox(width: 4),
-                AppIcon(AppIconPaths.chev, size: 18, color: AppColors.chevron, strokeWidth: 2.6),
+                AppIcon(AppIconPaths.chev, size: 18, color: AppColors.chevron, strokeWidth: 2.2),
               ],
             ],
           ),
@@ -535,7 +558,7 @@ class RowGroup extends StatelessWidget {
           if (i > 0)
             Padding(
               padding: const EdgeInsets.only(left: 60),
-              child: Divider(height: 2, thickness: 2, color: AppColors.divider),
+              child: Divider(height: 1, thickness: 1, color: AppColors.divider),
             ),
           children[i],
         ],
@@ -544,7 +567,7 @@ class RowGroup extends StatelessWidget {
   );
 }
 
-/// The yellow-dot footnote used under lists ("Only tomorrow is shown...").
+/// The muted footnote used under lists ("Only tomorrow is shown...").
 class FootNote extends StatelessWidget {
   const FootNote(this.text, {super.key});
 
@@ -555,15 +578,7 @@ class FootNote extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          margin: const EdgeInsets.only(top: 6, right: 10),
-          decoration: const BoxDecoration(color: AppColors.yellow, shape: BoxShape.circle),
-        ),
-        Expanded(child: Text(text, style: AppText.small.copyWith(fontSize: 13, height: 1.45))),
-      ],
+      children: [Expanded(child: Text(text, style: AppText.small.copyWith(fontSize: 13, height: 1.45)))],
     ),
   );
 }
@@ -580,6 +595,24 @@ class PhoneFrame extends StatelessWidget {
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: child,
+    ),
+  );
+}
+
+/// "Try again" after a failed load: a text button, so it never crowds the screen.
+class RetryButton extends StatelessWidget {
+  const RetryButton({super.key, required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: onPressed,
+    style: TextButton.styleFrom(foregroundColor: AppColors.primaryInk, minimumSize: const Size(48, 44)),
+    icon: AppIcon(AppIconPaths.review, size: 18, color: AppColors.primaryInk, strokeWidth: 2.3),
+    label: Text(
+      'Try again',
+      style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: AppColors.primaryInk),
     ),
   );
 }

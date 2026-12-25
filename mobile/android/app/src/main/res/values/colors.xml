@@ -2,4 +2,6 @@
 <resources>
     <!-- Matches the in-app splash so launch goes violet to violet. -->
     <color name="splash_background">#6C4CF1</color>
+    <!-- The night sky in the app icon. Repeated in local_notifications.dart. -->
+    <color name="notification_icon">#16265C</color>
 </resources>

@@ -105,12 +105,12 @@ class _GrammarCheckScreenState extends ConsumerState<GrammarCheckScreen> {
                       constraints: const BoxConstraints(minWidth: 96),
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
-                        border: Border(bottom: BorderSide(color: AppColors.violet, width: 3)),
+                        border: Border(bottom: BorderSide(color: AppColors.primaryEdge, width: 3)),
                       ),
                       child: Text(
                         chosen ?? ' ',
                         textAlign: TextAlign.center,
-                        style: optionStyle.copyWith(color: AppColors.violet, height: 1.35),
+                        style: optionStyle.copyWith(color: AppColors.primaryInk, height: 1.35),
                       ),
                     ),
                   ),

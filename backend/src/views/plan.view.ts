@@ -6,6 +6,8 @@ export const planView = (p: LearningPlan) => ({
   version: p.version,
   status: p.status,
   title: p.title,
+  summary: p.summary,
+  source: p.source,
   inputs: p.inputs,
   forecast: p.forecast,
   confirmedAt: p.confirmedAt,
@@ -20,4 +22,5 @@ export const activityView = (a: PlanActivity) => ({
   title: a.title,
   skill: a.skill,
   minutes: a.minutes,
+  description: a.description,
 });
