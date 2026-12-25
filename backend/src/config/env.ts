@@ -48,6 +48,11 @@ const schema = z.object({
   /** Shed load with 503 when the event loop lags more than this. 0 turns it off. */
   MAX_EVENT_LOOP_LAG_MS: z.coerce.number().int().min(0).default(200),
 
+  /** Allow the inbox test route in production, while testing a live server. Turn it off after. */
+  ALLOW_TEST_NOTIFICATIONS: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   /** Run the queue workers inside the API process, for hosts with no separate worker service. */
   RUN_WORKER_IN_API: z
     .enum(['true', 'false'])

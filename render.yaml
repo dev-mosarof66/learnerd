@@ -25,6 +25,9 @@ services:
         value: 'true'
       - key: MIGRATE_ON_START
         value: 'true'
+      # Testing only: lets the app's test button send a notification. Set to false after.
+      - key: ALLOW_TEST_NOTIFICATIONS
+        value: 'true'
       - key: REDIS_URL
         fromService:
           type: keyvalue
